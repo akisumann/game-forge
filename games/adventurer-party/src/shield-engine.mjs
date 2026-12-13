@@ -72,7 +72,7 @@ export function step(s){
    if(target===a){a.hp=Math.max(0,a.hp-e.attack);}else{s.beacon.hits++;}
   }
  }
- s.tick++;s.effects=s.effects.filter(e=>s.tick-e.tick<=ticks(.55));
+ s.tick++;s.effects=s.effects.filter(e=>s.tick-e.tick<=ticks(1.25));
  if(!alive(a))s.result='defeat';else if(!s.enemies.some(alive))s.result='victory';else if(s.tick>=ticks(LIMIT))s.result='timeout';
  return s;
 }
