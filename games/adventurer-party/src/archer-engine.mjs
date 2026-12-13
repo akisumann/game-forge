@@ -58,7 +58,7 @@ export function activate(s,key,aim){
  }else fire(s,key,aim);
  return true;
 }
-function advanceArrows(s){
+export function advanceArrows(s){
  for(const p of s.arrows){
   const k=SKILLS[p.key],length=Math.min(p.left,k.speed*DT);
   const found=s.enemies.filter(e=>alive(e)&&!p.hit.includes(e.id)).map(e=>({e,t:rayHit(p.x,p.y,p.ux,p.uy,length,e,k.radius)})).filter(h=>h.t!==null).sort((a,b)=>q(a.t)-q(b.t)||a.e.id-b.e.id);
@@ -71,15 +71,17 @@ function advanceArrows(s){
  }
  s.arrows=s.arrows.filter(p=>p.left>1e-6&&p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H);
 }
-export function step(s){
- if(s.result)return s;
+export function moveArcher(s){
  const a=s.archer,foes=s.enemies.filter(alive);
- if(!alive(a)||!foes.length){s.result=alive(a)?'victory':'defeat';return s;}
+ if(!alive(a)||!foes.length)return;
  const nearest=foes.slice().sort((b,c)=>dist(a,b)-dist(a,c)||b.id-c.id)[0];
  const d=dist(a,nearest);
  if(d<7){const ang=angle(nearest,a);move(a,{x:a.x+Math.cos(ang)*10,y:a.y+Math.sin(ang)*10},a.speed*DT);}
  else if(d>12)move(a,nearest,a.speed*DT,11.5);
- for(const e of foes)move(e,a,e.speed*DT,1.4);
+}
+export function actArcher(s){
+ const a=s.archer;
+ if(!alive(a)){s.pending=[];return;}
  for(const p of s.pending.filter(p=>p.tick<=s.tick))fire(s,p.key,p.aim);
  s.pending=s.pending.filter(p=>p.tick>s.tick);
  if(s.tick>=a.ready){
@@ -89,6 +91,14 @@ export function step(s){
    const best=bestAim(s,'attack');if(best&&best.n)activate(s,'attack',best.aim);
   }
  }
+}
+export function step(s){
+ if(s.result)return s;
+ const a=s.archer,foes=s.enemies.filter(alive);
+ if(!alive(a)||!foes.length){s.result=alive(a)?'victory':'defeat';return s;}
+ moveArcher(s);
+ for(const e of foes)move(e,a,e.speed*DT,1.4);
+ actArcher(s);
  advanceArrows(s);
  for(const e of foes.filter(alive))if(dist(e,a)<=1.5&&s.tick>=e.ready){e.ready=s.tick+ticks(1.4);a.hp=Math.max(0,a.hp-e.attack);}
  s.tick++;s.effects=s.effects.filter(e=>s.tick-e.tick<=ticks(.65));
