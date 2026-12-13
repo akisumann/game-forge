@@ -16,3 +16,32 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/check.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.66.0
+      - run: npx playwright install --with-deps webkit
+      - name: Mobile WebKit smoke test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/game-forge-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/browser-smoke.mjs
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/benchmark.mjs
