@@ -8,3 +8,8 @@ export const SCENES=Object.freeze([
 export function sceneFor(episode,page){
   return SCENES.find(s=>s.episode===episode&&s.source===page.sourceStart&&s.source===page.sourceEnd&&s.expected===page.text)??null;
 }
+
+// A cut-in already conveys this narration; keep the original source and save index.
+export function isSkippedPage(episode,page){
+  return episode===0&&page?.sourceStart===1&&page.sourceEnd===1&&page.text.trim().replace(/\s+/g,"")==="【場面】何もない異空間。光が瞬き、その中央にアルセウスが現れる。";
+}

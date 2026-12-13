@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {buildEpisodes,advance,back,validState} from "../src/story.mjs";
-import {sceneFor} from "../data/scenes.mjs";
+import {buildEpisodes,advance,back,validState,newState,normalizeState} from "../src/story.mjs";
+import {sceneFor,isSkippedPage} from "../data/scenes.mjs";
 const data=JSON.parse(readFileSync(new URL("../data/episodes.json",import.meta.url),"utf8"));
 const episodes=buildEpisodes(data);
 test("第0話1・5・7・8ページの演出、原典と進行位置を維持",()=>{
@@ -19,4 +19,14 @@ test("第0話1・5・7・8ページの演出、原典と進行位置を維持",(
  assert.equal(episodes.slice(1).some(e=>e.pages.some(p=>sceneFor(e.id,p))),false);
  const s={v:3,chapter:0,page:6,finished:false};assert.ok(validState(episodes,s));
  assert.deepEqual(back(episodes,advance(episodes,s)),s);
+});
+test("2ページ目の重複説明を前後ともスキップ、旧セーブは1へ復帰",()=>{
+ const ep=episodes[0];
+ assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2]);
+ assert.equal(episodes.slice(1).some(e=>e.pages.some(p=>isSkippedPage(e.id,p))),false);
+ const start=newState(),next=advance(episodes,start);
+ assert.equal(next.page,2);
+ assert.match(ep.pages[next.page].text,/^【アルセウス】/);
+ assert.deepEqual(back(episodes,next),start);
+ assert.deepEqual(normalizeState(episodes,{...start,page:1}),start);
 });

@@ -1,4 +1,4 @@
-import {validState,newState,pagesFromText} from "./story.mjs?v=04-magic";
+import {validState,newState,pagesFromText,normalizeState} from "./story.mjs?v=05-opening";
 export const SAVE_KEY="game-forge:sinnoh-novel:v3";
 const V2_KEY="game-forge:sinnoh-novel:v2";
 const OLD_KEY="game-forge:sinnoh-novel:v1";
@@ -32,8 +32,8 @@ export function migrateLegacy(s,episodes,data){
   return migrateV2(legacyToV2(s,episodes,data),episodes);
 }
 export function restore(storage,episodes,data){
-  try {const s=JSON.parse(storage.getItem(SAVE_KEY) ?? 'null');if(validState(episodes,s))return s;
-    return migrateV2(JSON.parse(storage.getItem(V2_KEY) ?? 'null'),episodes)||migrateLegacy(JSON.parse(storage.getItem(OLD_KEY) ?? 'null'),episodes,data)||newState();
+  try {const s=JSON.parse(storage.getItem(SAVE_KEY) ?? 'null');if(validState(episodes,s))return normalizeState(episodes,s);
+    return normalizeState(episodes,migrateV2(JSON.parse(storage.getItem(V2_KEY) ?? 'null'),episodes)||migrateLegacy(JSON.parse(storage.getItem(OLD_KEY) ?? 'null'),episodes,data)||newState());
   }catch{return newState();}
 }
 export function persist(storage,s){try{storage.setItem(SAVE_KEY,JSON.stringify(s));return true;}catch{return false;}}
