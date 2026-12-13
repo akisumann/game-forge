@@ -1,4 +1,4 @@
-import {validState,newState,pagesFromText} from "./story.mjs";
+import {validState,newState,pagesFromText} from "./story.mjs?v=04-magic";
 export const SAVE_KEY="game-forge:sinnoh-novel:v3";
 const V2_KEY="game-forge:sinnoh-novel:v2";
 const OLD_KEY="game-forge:sinnoh-novel:v1";

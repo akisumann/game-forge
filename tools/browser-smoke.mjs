@@ -69,6 +69,10 @@ try{
   // Sinnoh novel: test the actual mobile dialogue UI and continuation reported by the user.
   await page.goto(new URL('games/sinnoh-novel/',base).href);
   await page.locator('#game').waitFor({state:'visible'});
+  assert.match(await page.locator('header .eyebrow').innerText(),/04 MAGIC/);
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
+  assert.ok(await page.locator('#novel').isHidden());
+  assert.match(await page.locator('#summon-portrait').getAttribute('src'),/arceus.png/);
   await page.locator('#next').tap();
   await page.locator('#next').tap();
   assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
@@ -86,11 +90,15 @@ try{
   assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
   assert.match(await page.locator('#line').innerText(),/我が使命を全うする/);
   await page.locator('#next').tap();
-  assert.ok(await page.locator('#portrait').isHidden(),'narration has no portrait');
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'magic-circle');
+  assert.ok(await page.locator('#summon-portrait').isHidden());
+  assert.ok(await page.locator('#novel').isHidden());
+  assert.ok(await page.locator('.magic-circle').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'novel horizontal overflow');
   await page.locator('#next').tap(); // 6: Arceus
   await page.locator('#next').tap(); // 7: arrival
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'arrival');
+  assert.ok(await page.locator('.magic-circle').isVisible());
   assert.ok(await page.locator('#novel').isHidden());
   await page.waitForFunction(()=>{const img=document.getElementById('summon-portrait');return img.complete&&img.naturalWidth===64;});
   await page.locator('#summon').tap(); // 8: reveal

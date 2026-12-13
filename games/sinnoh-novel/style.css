@@ -31,3 +31,19 @@ header{padding:0 0 12px}
 @keyframes summon-rays{0%{opacity:0;transform:scale(.65)}30%{opacity:.8}100%{opacity:0;transform:scale(1.2)}}
 @keyframes summon-glow{0%{opacity:0;transform:scale(.5)}30%{opacity:.7}100%{opacity:0;transform:scale(1.5)}}
 @media(prefers-reduced-motion:reduce){.summon *{animation:none!important}.summon[data-effect="arrival"] img{filter:brightness(.65)}}
+
+/* Textless entrance and procedural magic-circle effects. */
+.divine-streak{position:absolute;z-index:4;pointer-events:none;top:48%;left:-10%;width:120%;height:2px;opacity:0;background:#e8faff;box-shadow:0 0 10px 3px #94d9ff,0 0 32px 8px #6fc4ff66}
+.summon[data-effect="divine-entry"] .divine-streak{animation:divine-ping .55s ease-out both}
+.summon[data-effect="divine-entry"] img{animation:divine-slide .52s .12s cubic-bezier(.12,.85,.25,1) both}
+@keyframes divine-ping{0%{opacity:0;transform:scaleX(0)}25%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes divine-slide{0%{opacity:0;transform:translateX(190px) scale(.92)}20%{opacity:1}100%{opacity:1;transform:translateX(0) scale(1)}}
+.magic-circle{position:absolute;width:min(75%,250px);height:auto;aspect-ratio:1;pointer-events:none;color:#87ddff;filter:drop-shadow(0 0 5px #8edbff);opacity:0;z-index:1}
+.magic-outer,.magic-inner{transform-origin:120px 120px}
+.summon[data-effect="magic-circle"] .magic-circle,.summon[data-effect="arrival"] .magic-circle,.summon[data-effect="reveal"] .magic-circle{opacity:.85;animation:magic-expand .5s ease-out both}
+.summon[data-effect="magic-circle"] .magic-outer,.summon[data-effect="arrival"] .magic-outer,.summon[data-effect="reveal"] .magic-outer{animation:magic-spin 12s linear infinite}
+.summon[data-effect="magic-circle"] .magic-inner,.summon[data-effect="arrival"] .magic-inner,.summon[data-effect="reveal"] .magic-inner{animation:magic-spin 8s linear infinite reverse}
+.summon[data-effect="reveal"] .magic-circle{opacity:.65}
+@keyframes magic-expand{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:.85}}
+@keyframes magic-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.summon *{animation:none!important}}
