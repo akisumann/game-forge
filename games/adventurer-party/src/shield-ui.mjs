@@ -1,4 +1,4 @@
-import {W,H,DT,SKILLS,createBattle,step,finish} from './shield-engine.mjs?v=2';
+import {W,H,DT,SKILLS,createBattle,step,finish} from './shield-engine.mjs?v=3';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),S=20;
 let state=createBattle(),running=false,speed=1,last=0,acc=0;
 const cfg=()=>({tauntMin:+$('tauntMin').value,bashMin:+$('bashMin').value,priority:$('priority').value});
@@ -48,4 +48,5 @@ $('reset').onclick=reset;
 $('finish').onclick=()=>{if(state.tick===0)reset();finish(state);running=false;draw();};
 document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(c=>c.classList.toggle('active',c===b));});
 function frame(now){if(running){if(last)acc+=Math.min(.2,(now-last)/1000)*speed;while(acc>=DT&&!state.result){step(state);acc-=DT;}if(state.result)running=false;draw();}last=now;requestAnimationFrame(frame);}
+$('bashMin').value='1';$('tauntMin').value='2';$('priority').value='taunt';
 draw();requestAnimationFrame(frame);
