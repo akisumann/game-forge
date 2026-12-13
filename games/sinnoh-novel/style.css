@@ -11,3 +11,23 @@
 .dialogue:not(:has(.portrait:not([hidden]))) .speaker{grid-column:1}
 .panel{min-height:180px;padding:16px}
 header{padding:0 0 12px}
+
+/* Silent summon cut-in: original pixel portrait, CSS-only motion. */
+.summon{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(220px,65vw,340px);display:grid;place-items:center;padding:0;background:radial-gradient(ellipse at center,#263c55 0%,#101923 65%);border:1px solid #35485a}
+.summon img{position:relative;z-index:2;width:128px;height:128px;image-rendering:pixelated;object-fit:contain;box-shadow:0 0 28px #dbeaff55}
+.summon-ring,.summon-rays,.summon-flash{position:absolute;pointer-events:none}
+.summon-ring{width:200px;height:200px;border:2px solid #e1f2ff88;border-radius:50%;box-shadow:0 0 28px #b8dcff55;opacity:0}
+.summon-rays{inset:-30%;background:repeating-conic-gradient(from 12deg,transparent 0deg 13deg,#d9efff77 14deg 16deg,transparent 17deg 28deg);mask-image:radial-gradient(circle,transparent 0 15%,#000 40%,transparent 69%);opacity:0}
+.summon-flash{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#eef9ff88,transparent 70%);opacity:0;z-index:3}
+.summon[data-effect="arrival"] img{animation:summon-arrival .55s ease-out both;filter:brightness(.65)}
+.summon[data-effect="arrival"] .summon-ring{animation:summon-ring .7s ease-out both}
+.summon[data-effect="reveal"] img{animation:summon-pop .48s cubic-bezier(.2,.8,.3,1) both}
+.summon[data-effect="reveal"] .summon-ring{animation:summon-ring .65s ease-out both}
+.summon[data-effect="reveal"] .summon-rays{animation:summon-rays .65s ease-out both}
+.summon[data-effect="reveal"] .summon-flash{animation:summon-glow .45s ease-out both}
+@keyframes summon-arrival{from{opacity:0;transform:scale(.7);filter:brightness(.25)}to{opacity:1;transform:scale(1);filter:brightness(.65)}}
+@keyframes summon-pop{0%{transform:scale(.75);filter:brightness(.8)}45%{transform:scale(1.13)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes summon-ring{0%{transform:scale(.5);opacity:.85}100%{transform:scale(1.4);opacity:0}}
+@keyframes summon-rays{0%{opacity:0;transform:scale(.65)}30%{opacity:.8}100%{opacity:0;transform:scale(1.2)}}
+@keyframes summon-glow{0%{opacity:0;transform:scale(.5)}30%{opacity:.7}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.summon *{animation:none!important}.summon[data-effect="arrival"] img{filter:brightness(.65)}}

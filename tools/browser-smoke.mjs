@@ -88,6 +88,24 @@ try{
   await page.locator('#next').tap();
   assert.ok(await page.locator('#portrait').isHidden(),'narration has no portrait');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'novel horizontal overflow');
+  await page.locator('#next').tap(); // 6: Arceus
+  await page.locator('#next').tap(); // 7: arrival
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'arrival');
+  assert.ok(await page.locator('#novel').isHidden());
+  await page.waitForFunction(()=>{const img=document.getElementById('summon-portrait');return img.complete&&img.naturalWidth===64;});
+  await page.locator('#summon').tap(); // 8: reveal
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'reveal');
+  assert.ok(await page.locator('#novel').isHidden());
+  await page.reload();
+  await page.locator('#summon').waitFor({state:'visible'});
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'reveal');
+  await page.locator('#next').tap(); // 9: Arceus
+  assert.ok(await page.locator('#summon').isHidden());
+  assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
+  assert.match(await page.locator('#line').innerText(),/よくきてくれました/);
+  await page.locator('#prev').tap();
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'reveal');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'summon horizontal overflow');
   console.log('Sinnoh UI: portrait, joined dialogue, spacing, full width and save restore verified');
   assert.deepEqual(errors,[]);
   await context.close();

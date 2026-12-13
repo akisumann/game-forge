@@ -1,6 +1,7 @@
 import {buildEpisodes,current,advance,back,newState} from "./story.mjs";
 import {restore,persist} from "./save.mjs";
-import {dialogueFor} from "../data/portraits.mjs";
+import {dialogueFor,PORTRAITS} from "../data/portraits.mjs";
+import {sceneFor} from "../data/scenes.mjs";
 const $=id=>document.getElementById(id);
 let episodes,state,storage;
 try{storage=window.localStorage;}catch{}
@@ -10,7 +11,18 @@ function render(){
   $("chapter").textContent="第"+ep.id+"話　"+ep.title;
   $("progress").textContent=(state.page+1)+" / "+ep.pages.length;
   $("meter").max=ep.pages.length;$("meter").value=state.page+1;
-  $("novel").hidden=state.finished;
+  const scene=state.finished?null:sceneFor(ep.id,p);
+  $("novel").hidden=state.finished||!!scene;
+  const stage=$("summon");
+  stage.hidden=!scene;
+  if(scene){
+    $("summon-portrait").src=PORTRAITS[scene.portrait].file;
+    $("summon-portrait").alt=PORTRAITS[scene.portrait].name;
+    stage.removeAttribute("data-effect");
+    // Restart animation on back/next; never delay navigation.
+    void stage.offsetWidth;
+    stage.dataset.effect=scene.effect;
+  }else stage.removeAttribute("data-effect");
   $("complete").hidden=!state.finished;
   $("next").hidden=state.finished;
   $("prev").disabled=!state.finished&&state.chapter===0&&state.page===0;
@@ -31,6 +43,7 @@ async function start(){
   $("loading").hidden=true;$("game").hidden=false;
   $("portrait").onerror=()=>{$("portrait").hidden=true;};
   $("next").onclick=()=>change(advance(episodes,state));
+  $("summon").onclick=()=>change(advance(episodes,state));
   $("prev").onclick=()=>change(back(episodes,state));
   $("restart").onclick=()=>{if(confirm("このゲームの進行を第0話からやり直しますか？"))change(newState());};
   render();
