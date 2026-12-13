@@ -7,8 +7,12 @@ export function portraitFor(speaker){
   const name=speaker.replace(/（AA内）$/u,"").trim();
   return Object.values(PORTRAITS).find(p=>p.name===name)??null;
 }
+// AA alignment spaces are presentation artifacts, not dialogue.
+export function readableText(text){
+  return text.split("\n").map(line=>line.trim().replace(/[ \t　]{3,}/gu," ").replace(/''([^'\n]+)''/gu,"$1")).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
 export function dialogueFor(text){
   const m=text.match(/^【([^】\n]+)】[ \t　]*(?:\n)?([\s\S]*)$/u);
   const speaker=m?m[1]:"";
-  return {speaker,text:m?m[2]:text,portrait:portraitFor(speaker)};
+  return {speaker,text:readableText(m?m[2]:text),portrait:portraitFor(speaker)};
 }
