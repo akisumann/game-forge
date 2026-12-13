@@ -1,6 +1,6 @@
 export const W=40,H=30,DT=.05,LIMIT=30;
 export const SKILLS={
- bash:{name:'盾バッシュ',power:.5,range:4,width:2.4,delay:1,ct:5,knockback:3},
+ bash:{name:'盾バッシュ',power:.5,range:3,width:6,delay:1,ct:5,knockback:9},
  taunt:{name:'挑発',power:0,range:7,delay:.6,ct:10,duration:5},
  attack:{name:'通常攻撃',power:1,range:2,delay:1,ct:0}
 };
