@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Forge 診断</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#13171c;color:#e5eaf0}
+body{margin:0;padding:20px}main{max-width:600px;margin:auto}button{font:inherit;min-height:48px;width:100%;margin:8px 0;border:0;border-radius:8px;background:#bce2dc;color:#142c29;font-weight:bold}pre,textarea{box-sizing:border-box;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid #424c58;border-radius:8px}a{color:#bce2dc}p{line-height:1.6}
+</style></head><body><main><a href="../">← Game Forge</a><h1>開発環境診断</h1>
+<p>テスト用の一時キーだけを使い、ゲームのセーブには触れません。診断結果は外部に送信されません。</p>
+<button id="run" disabled>診断を実行</button><pre id="output" role="status">モジュール読み込み待ち</pre>
+<button id="copy" disabled>結果をコピー</button><textarea id="manual" readonly hidden rows="10" aria-label="手動コピー用結果"></textarea>
+</main><script>
+window.addEventListener('error',()=>{document.getElementById('output').textContent='読み込みまたは実行エラー。ページを再読み込みしてください。';});
+</script><script type="module">
+import {createRng,createSaveStore,createDebugLog} from '../shared/runtime.mjs';
+const run=document.querySelector('#run'),out=document.querySelector('#output'),copy=document.querySelector('#copy'),manual=document.querySelector('#manual');
+out.textContent='モジュール読み込み：正常';run.disabled=false;
+run.addEventListener('click',()=>{
+  const lines=['Game Forge diagnostics v1','画面幅: '+window.innerWidth+' CSS px','実行: '+new Date().toISOString()];
+  const check=(name,fn)=>{try{lines.push((fn()?'PASS ':'FAIL ')+name);}catch{lines.push('FAIL '+name);}};
+  check('タップ・JavaScript',()=>true);
+  check('固定シード乱数',()=>{const a=createRng(42),b=createRng(42);return Array.from({length:100},()=>a.next()===b.next()).every(Boolean);});
+  check('セーブ・復元',()=>{
+    const key='game-forge:diagnostic:'+Date.now()+':'+Math.random();
+    const s=window.localStorage;
+    const isolated={getItem:()=>s.getItem(key),setItem:(_,v)=>s.setItem(key,v)};
+    try{const store=createSaveStore({storage:isolated,gameId:'diagnostic',version:1});return store.save({turn:1}).ok&&store.load().data?.turn===1;}
+    finally{s.removeItem(key);}
+  });
+  check('デバッグログ',()=>{const log=createDebugLog(1);log.add('first');log.add('second');return log.snapshot().length===1&&log.snapshot()[0].code==='second';});
+  out.textContent=lines.join('\n');copy.disabled=false;manual.hidden=true;
+});
+copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='コピーしました';}catch{manual.value=out.textContent;manual.hidden=false;manual.focus();manual.select();}});
+</script></body></html>
