@@ -1,3 +1,4 @@
+import {isSkippedPage} from "../data/scenes.mjs?v=05-opening";
 export function pagesFromText(text) {
   return text.replace(/\r\n/g,"\n").trim().split(/\n[ \t　]*\n/).map(x=>x.trim()).filter(Boolean).map(text=>({kind:"novel",text}));
 }
@@ -28,16 +29,30 @@ export function validState(episodes,s){
   const p=episodes[s.chapter]?.pages[s.page];
   return !!p&&(!s.finished||(s.chapter===episodes.length-1&&s.page===episodes[s.chapter].pages.length-1));
 }
+// Historical page numbers stay stable. The cut-in substitutes for skipped narration.
+export function normalizeState(episodes,s){
+  if(!validState(episodes,s))return newState();
+  const ep=episodes[s.chapter];
+  let page=s.page;
+  while(page>0&&isSkippedPage(ep.id,ep.pages[page]))page--;
+  return page===s.page?s:{...s,page};
+}
 export function advance(episodes,s){
   if(!validState(episodes,s)||s.finished)return s;
-  if(s.page+1<episodes[s.chapter].pages.length)return {...s,page:s.page+1};
+  const ep=episodes[s.chapter];
+  let page=s.page+1;
+  while(page<ep.pages.length&&isSkippedPage(ep.id,ep.pages[page]))page++;
+  if(page<ep.pages.length)return {...s,page};
   if(s.chapter+1<episodes.length)return {...s,chapter:s.chapter+1,page:0};
   return {...s,finished:true};
 }
 export function back(episodes,s){
   if(!validState(episodes,s))return s;
   if(s.finished)return {...s,finished:false};
-  if(s.page>0)return {...s,page:s.page-1};
+  const ep=episodes[s.chapter];
+  let page=s.page-1;
+  while(page>=0&&isSkippedPage(ep.id,ep.pages[page]))page--;
+  if(page>=0)return {...s,page};
   if(s.chapter>0)return {...s,chapter:s.chapter-1,page:episodes[s.chapter-1].pages.length-1};
   return s;
 }

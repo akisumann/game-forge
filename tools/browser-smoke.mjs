@@ -69,13 +69,17 @@ try{
   // Sinnoh novel: test the actual mobile dialogue UI and continuation reported by the user.
   await page.goto(new URL('games/sinnoh-novel/',base).href);
   await page.locator('#game').waitFor({state:'visible'});
-  assert.match(await page.locator('header .eyebrow').innerText(),/04 MAGIC/);
+  assert.match(await page.locator('header .eyebrow').innerText(),/05 OPENING/);
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
   assert.ok(await page.locator('#novel').isHidden());
   assert.match(await page.locator('#summon-portrait').getAttribute('src'),/arceus.png/);
   await page.locator('#next').tap();
-  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^3 \/ /);
   assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
+  await page.locator('#prev').tap();
+  assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
+  await page.locator('#summon').tap();
+  assert.match(await page.locator('#progress').innerText(),/^3 \/ /);
   await page.waitForFunction(()=>{const img=document.getElementById('portrait');return !img.hidden&&img.complete&&img.naturalWidth===64;});
   const firstLine=await page.locator('#line').innerText();
   assert.match(firstLine,/勇敢な少年少女/);

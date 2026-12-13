@@ -1,7 +1,7 @@
-import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=04-magic";
-import {restore,persist} from "./save.mjs?v=04-magic";
-import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=04-magic";
-import {sceneFor} from "../data/scenes.mjs?v=04-magic";
+import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=05-opening";
+import {restore,persist} from "./save.mjs?v=05-opening";
+import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=05-opening";
+import {sceneFor} from "../data/scenes.mjs?v=05-opening";
 const $=id=>document.getElementById(id);
 let episodes,state,storage;
 try{storage=window.localStorage;}catch{}
@@ -37,7 +37,7 @@ function render(){
   window.scrollTo(0,0);
 }
 async function start(){
-  const response=await fetch("./data/episodes.json?v=04-magic",{cache:"no-cache"});
+  const response=await fetch("./data/episodes.json?v=05-opening",{cache:"no-cache"});
   if(!response.ok)throw Error("物語データを読み込めません");
   const data=await response.json();
   episodes=buildEpisodes(data);
