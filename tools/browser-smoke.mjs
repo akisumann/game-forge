@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createBattle,finish} from '../games/adventurer-party/src/shield-engine.mjs';
 import {webkit,devices} from 'playwright';
 const base=process.env.GAME_FORGE_URL??'http://127.0.0.1:8765/';
 const browser=await webkit.launch();
@@ -19,14 +20,16 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'diagnostic horizontal overflow');
   // Exercise the actual shield demo UI, not just its engine.
   await page.goto(new URL('games/adventurer-party/',base).href);
+  assert.equal(await page.locator('#bashMin').inputValue(),'1');
   await page.locator('#play').tap();
   await page.waitForFunction(()=>Number(document.getElementById('bashCount').textContent)>0,{},{timeout:15000});
   const remaining=await page.locator('#bash').innerText();
   assert.match(remaining,/^[0-9.]+秒$/,'Bash must enter cooldown in the actual UI');
   assert.ok(parseFloat(remaining)>0);
   await page.locator('#finish').tap();
-  assert.equal(await page.locator('#bashCount').innerText(),'5');
-  assert.equal(await page.locator('#tauntCount').innerText(),'3');
+  const expected=finish(createBattle()).events;
+  assert.equal(Number(await page.locator('#bashCount').innerText()),expected.filter(e=>e.key==='bash').length);
+  assert.equal(Number(await page.locator('#tauntCount').innerText()),expected.filter(e=>e.key==='taunt').length);
   await page.locator('#reset').tap();
   await page.locator('#bashMin').selectOption('0');
   await page.locator('#finish').tap();
