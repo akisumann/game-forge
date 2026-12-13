@@ -16,3 +16,4 @@ test("話者画像の対応と未登録時のフォールバック",()=>{
   assert.deepEqual(dialogueFor("【カズマ】\nえっ？"),{speaker:"カズマ",text:"えっ？",portrait:PORTRAITS.kazuma});
   assert.equal(dialogueFor("地の文").portrait,null);
 });
+test("AA用の空白と強調記号を表示上だけ整理",()=>{const d=dialogueFor("【アルセウス】\n『時は来ました、''ヒスイ地方''へ\n　　　　　　　　　　　　　　　　ｶﾞﾁｬ\n　　　　勇敢な少年少女を召喚する』");assert.equal(d.text,"『時は来ました、ヒスイ地方へ\nｶﾞﾁｬ\n勇敢な少年少女を召喚する』");assert.equal(d.portrait,PORTRAITS.arceus);});
