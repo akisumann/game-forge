@@ -1,5 +1,6 @@
 import {buildEpisodes,current,advance,back,newState} from "./story.mjs";
 import {restore,persist} from "./save.mjs";
+import {dialogueFor} from "../data/portraits.mjs";
 const $=id=>document.getElementById(id);
 let episodes,state,storage;
 try{storage=window.localStorage;}catch{}
@@ -13,9 +14,12 @@ function render(){
   $("complete").hidden=!state.finished;
   $("next").hidden=state.finished;
   $("prev").disabled=!state.finished&&state.chapter===0&&state.page===0;
-    const m=p.text.match(/^【([^】\n]+)】[ \t　]*(?:\n)?([\s\S]*)$/);
-    $("speaker").textContent=m?m[1]:"";
-    $("line").textContent=m?m[2]:p.text;
+  const d=dialogueFor(p.text),img=$("portrait");
+  $("speaker").textContent=d.speaker;
+  $("line").textContent=d.text;
+  img.hidden=!d.portrait;
+  if(d.portrait){if(img.getAttribute("src")!==d.portrait.file)img.setAttribute("src",d.portrait.file);}
+  else img.removeAttribute("src");
   window.scrollTo(0,0);
 }
 async function start(){
@@ -25,6 +29,7 @@ async function start(){
   episodes=buildEpisodes(data);
   state=restore(storage,episodes,data);
   $("loading").hidden=true;$("game").hidden=false;
+  $("portrait").onerror=()=>{$("portrait").hidden=true;};
   $("next").onclick=()=>change(advance(episodes,state));
   $("prev").onclick=()=>change(back(episodes,state));
   $("restart").onclick=()=>{if(confirm("このゲームの進行を第0話からやり直しますか？"))change(newState());};
