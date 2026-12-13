@@ -1,4 +1,4 @@
-import {isSkippedPage} from "../data/scenes.mjs?v=05-opening";
+import {isSkippedPage} from "../data/scenes.mjs?v=06-ruby";
 export function pagesFromText(text) {
   return text.replace(/\r\n/g,"\n").trim().split(/\n[ \t　]*\n/).map(x=>x.trim()).filter(Boolean).map(text=>({kind:"novel",text}));
 }

@@ -1,8 +1,18 @@
-import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=05-opening";
-import {restore,persist} from "./save.mjs?v=05-opening";
-import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=05-opening";
-import {sceneFor} from "../data/scenes.mjs?v=05-opening";
+import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=06-ruby";
+import {restore,persist} from "./save.mjs?v=06-ruby";
+import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=06-ruby";
+import {sceneFor} from "../data/scenes.mjs?v=06-ruby";
+import {rubyParts} from "../data/ruby.mjs?v=06-ruby";
 const $=id=>document.getElementById(id);
+function renderText(element,text){
+ const nodes=rubyParts(text).map(part=>{
+  if(!part.reading)return document.createTextNode(part.text);
+  const ruby=document.createElement("ruby"),rt=document.createElement("rt");
+  ruby.append(document.createTextNode(part.text));rt.textContent=part.reading;ruby.append(rt);
+  return ruby;
+ });
+ element.replaceChildren(...nodes);
+}
 let episodes,state,storage;
 try{storage=window.localStorage;}catch{}
 function change(next){state=next;render();$("save").textContent=persist(storage,state)?"自動セーブ済み":"セーブ不可（この画面内のみ）";}
@@ -30,14 +40,14 @@ function render(){
   $("prev").disabled=!state.finished&&state.chapter===0&&state.page===0;
   const d=dialogueFor(p.text),img=$("portrait");
   $("speaker").textContent=d.speaker;
-  $("line").textContent=d.text;
+  renderText($("line"),d.text);
   img.hidden=!d.portrait;
   if(d.portrait){if(img.getAttribute("src")!==d.portrait.file)img.setAttribute("src",d.portrait.file);}
   else img.removeAttribute("src");
   window.scrollTo(0,0);
 }
 async function start(){
-  const response=await fetch("./data/episodes.json?v=05-opening",{cache:"no-cache"});
+  const response=await fetch("./data/episodes.json?v=06-ruby",{cache:"no-cache"});
   if(!response.ok)throw Error("物語データを読み込めません");
   const data=await response.json();
   episodes=buildEpisodes(data);
