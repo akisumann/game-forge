@@ -22,11 +22,19 @@ test("第0話1・5・7・8ページの演出、原典と進行位置を維持",(
 });
 test("2ページ目の重複説明を前後ともスキップ、旧セーブは1へ復帰",()=>{
  const ep=episodes[0];
- assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2]);
+ assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10]);
  assert.equal(episodes.slice(1).some(e=>e.pages.some(p=>isSkippedPage(e.id,p))),false);
  const start=newState(),next=advance(episodes,start);
  assert.equal(next.page,2);
  assert.match(ep.pages[next.page].text,/^【アルセウス】/);
  assert.deepEqual(back(episodes,next),start);
  assert.deepEqual(normalizeState(episodes,{...start,page:1}),start);
+});
+
+test("カズマの驚きの説明を省略し会話を直接つなぐ",()=>{
+ const before={v:3,chapter:0,page:8,finished:false},after=advance(episodes,before);
+ assert.equal(after.page,10);
+ assert.match(episodes[0].pages[after.page].text,/^【カズマ】/);
+ assert.deepEqual(back(episodes,after),before);
+ assert.deepEqual(normalizeState(episodes,{...before,page:9}),before);
 });

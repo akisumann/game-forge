@@ -69,7 +69,7 @@ try{
   // Sinnoh novel: test the actual mobile dialogue UI and continuation reported by the user.
   await page.goto(new URL('games/sinnoh-novel/',base).href);
   await page.locator('#game').waitFor({state:'visible'});
-  assert.match(await page.locator('header .eyebrow').innerText(),/06 RUBY/);
+  assert.match(await page.locator('header .eyebrow').innerText(),/07 REACTION/);
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
   assert.ok(await page.locator('#novel').isHidden());
   assert.match(await page.locator('#summon-portrait').getAttribute('src'),/arceus.png/);
@@ -118,6 +118,11 @@ try{
   assert.ok(await page.locator('#summon').isHidden());
   assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
   assert.match(await page.locator('#line').innerText(),/よくきてくれました/);
+  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^11 \/ /);
+  assert.equal(await page.locator('#speaker').innerText(),'カズマ');
+  await page.locator('#prev').tap();
+  assert.match(await page.locator('#progress').innerText(),/^9 \/ /);
   await page.locator('#prev').tap();
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'reveal');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'summon horizontal overflow');

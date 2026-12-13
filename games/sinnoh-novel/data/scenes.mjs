@@ -11,5 +11,8 @@ export function sceneFor(episode,page){
 
 // A cut-in already conveys this narration; keep the original source and save index.
 export function isSkippedPage(episode,page){
-  return episode===0&&page?.sourceStart===1&&page.sourceEnd===1&&page.text.trim().replace(/\s+/g,"")==="【場面】何もない異空間。光が瞬き、その中央にアルセウスが現れる。";
+  if(episode!==0||!page||page.sourceStart!==page.sourceEnd)return false;
+  const text=page.text.trim().replace(/\s+/g,"");
+  return (page.sourceStart===1&&text==="【場面】何もない異空間。光が瞬き、その中央にアルセウスが現れる。")||
+    (page.sourceStart===12&&text==="召喚されたカズマが、突然の状況に驚く。");
 }

@@ -1,8 +1,8 @@
-import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=06-ruby";
-import {restore,persist} from "./save.mjs?v=06-ruby";
-import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=06-ruby";
-import {sceneFor} from "../data/scenes.mjs?v=06-ruby";
-import {rubyParts} from "../data/ruby.mjs?v=06-ruby";
+import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=07-reaction";
+import {restore,persist} from "./save.mjs?v=07-reaction";
+import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=07-reaction";
+import {sceneFor} from "../data/scenes.mjs?v=07-reaction";
+import {rubyParts} from "../data/ruby.mjs?v=07-reaction";
 const $=id=>document.getElementById(id);
 function renderText(element,text){
  const nodes=rubyParts(text).map(part=>{
@@ -47,7 +47,7 @@ function render(){
   window.scrollTo(0,0);
 }
 async function start(){
-  const response=await fetch("./data/episodes.json?v=06-ruby",{cache:"no-cache"});
+  const response=await fetch("./data/episodes.json?v=07-reaction",{cache:"no-cache"});
   if(!response.ok)throw Error("物語データを読み込めません");
   const data=await response.json();
   episodes=buildEpisodes(data);
