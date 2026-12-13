@@ -1,8 +1,8 @@
-import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=07-reaction";
-import {restore,persist} from "./save.mjs?v=07-reaction";
-import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=07-reaction";
-import {sceneFor} from "../data/scenes.mjs?v=07-reaction";
-import {rubyParts} from "../data/ruby.mjs?v=07-reaction";
+import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=08-dialogue";
+import {restore,persist} from "./save.mjs?v=08-dialogue";
+import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=08-dialogue";
+import {sceneFor} from "../data/scenes.mjs?v=08-dialogue";
+import {rubyParts} from "../data/ruby.mjs?v=08-dialogue";
 const $=id=>document.getElementById(id);
 function renderText(element,text){
  const nodes=rubyParts(text).map(part=>{
@@ -40,14 +40,14 @@ function render(){
   $("prev").disabled=!state.finished&&state.chapter===0&&state.page===0;
   const d=dialogueFor(p.text),img=$("portrait");
   $("speaker").textContent=d.speaker;
-  renderText($("line"),d.text);
+  renderText($("line"),d.speaker&&d.text==="『』"?"……":d.text);
   img.hidden=!d.portrait;
   if(d.portrait){if(img.getAttribute("src")!==d.portrait.file)img.setAttribute("src",d.portrait.file);}
   else img.removeAttribute("src");
   window.scrollTo(0,0);
 }
 async function start(){
-  const response=await fetch("./data/episodes.json?v=07-reaction",{cache:"no-cache"});
+  const response=await fetch("./data/episodes.json?v=08-dialogue",{cache:"no-cache"});
   if(!response.ok)throw Error("物語データを読み込めません");
   const data=await response.json();
   episodes=buildEpisodes(data);

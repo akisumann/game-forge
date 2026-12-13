@@ -22,7 +22,7 @@ test("第0話1・5・7・8ページの演出、原典と進行位置を維持",(
 });
 test("2ページ目の重複説明を前後ともスキップ、旧セーブは1へ復帰",()=>{
  const ep=episodes[0];
- assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10]);
+ assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10,12,14]);
  assert.equal(episodes.slice(1).some(e=>e.pages.some(p=>isSkippedPage(e.id,p))),false);
  const start=newState(),next=advance(episodes,start);
  assert.equal(next.page,2);
@@ -37,4 +37,16 @@ test("カズマの驚きの説明を省略し会話を直接つなぐ",()=>{
  assert.match(episodes[0].pages[after.page].text,/^【カズマ】/);
  assert.deepEqual(back(episodes,after),before);
  assert.deepEqual(normalizeState(episodes,{...before,page:9}),before);
+});
+
+test("アルセウスの沈黙とコモン発言の説明を省略、原典の無言の間は保持",()=>{
+ const kazuma={v:3,chapter:0,page:10,finished:false};
+ const silence=advance(episodes,kazuma),common=advance(episodes,silence);
+ assert.equal(silence.page,12);
+ assert.match(episodes[0].pages[silence.page].text,/^【アルセウス】\s*『』$/u);
+ assert.equal(common.page,14);
+ assert.match(episodes[0].pages[common.page].text,/コモン/);
+ assert.deepEqual(back(episodes,common),silence);
+ assert.deepEqual(back(episodes,silence),kazuma);
+ assert.deepEqual(normalizeState(episodes,{...silence,page:13}),silence);
 });

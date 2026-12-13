@@ -14,5 +14,7 @@ export function isSkippedPage(episode,page){
   if(episode!==0||!page||page.sourceStart!==page.sourceEnd)return false;
   const text=page.text.trim().replace(/\s+/g,"");
   return (page.sourceStart===1&&text==="【場面】何もない異空間。光が瞬き、その中央にアルセウスが現れる。")||
-    (page.sourceStart===12&&text==="召喚されたカズマが、突然の状況に驚く。");
+    (page.sourceStart===12&&text==="召喚されたカズマが、突然の状況に驚く。")||
+    (page.sourceStart===15&&text==="アルセウスが無言になる。")||
+    (page.sourceStart===17&&text==="アルセウスはカズマを低レア扱いして落胆する。");
 }
