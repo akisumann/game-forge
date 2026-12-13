@@ -17,6 +17,21 @@ try{
   assert.equal(report.split('\n').filter(s=>s.startsWith('PASS ')).length,4);
   assert.ok(!report.includes('FAIL '));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'diagnostic horizontal overflow');
+  // Exercise the actual shield demo UI, not just its engine.
+  await page.goto(new URL('games/adventurer-party/',base).href);
+  await page.locator('#play').tap();
+  await page.waitForFunction(()=>Number(document.getElementById('bashCount').textContent)>0,{},{timeout:15000});
+  const remaining=await page.locator('#bash').innerText();
+  assert.match(remaining,/^[0-9.]+秒$/,'Bash must enter cooldown in the actual UI');
+  assert.ok(parseFloat(remaining)>0);
+  await page.locator('#finish').tap();
+  assert.equal(await page.locator('#bashCount').innerText(),'5');
+  assert.equal(await page.locator('#tauntCount').innerText(),'3');
+  await page.locator('#reset').tap();
+  await page.locator('#bashMin').selectOption('0');
+  await page.locator('#finish').tap();
+  assert.equal(await page.locator('#bashCount').innerText(),'0');
+  console.log('Shield UI: actual cooldown, auto battle counts and disabled rule verified');
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('WebKit mobile smoke: PASS');
