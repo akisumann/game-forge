@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Forge</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#13171c;color:#e5eaf0}
+body{margin:0;padding:24px}main{max-width:600px;margin:36px auto}
+section{background:#20262e;border:1px solid #424c58;border-radius:16px;padding:24px}
+button{font:inherit;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:#bce2dc;color:#142c29;font-weight:bold;width:100%}
+p{line-height:1.7}small{color:#adb8c5}
+</style>
+</head>
+<body><main><h1>Game Forge</h1><section><h2>開発環境テスト</h2>
+<p>この画面が表示されれば HTML / CSS の読み込みは完了です。</p>
+<button id="test" type="button">動作を確認する</button>
+<p id="result" role="status">未確認</p><small>ゲーム本体はまだ未制作です。</small>
+</section></main>
+<script>
+document.getElementById('test').addEventListener('click',()=>{
+ const result=document.getElementById('result');
+ let storage='保存不可';
+ try{
+ const key='game-forge:environment-test';localStorage.setItem(key,'ok');
+ if(localStorage.getItem(key)==='ok')storage='正常';
+ localStorage.removeItem(key);
+ }catch(e){}
+ result.textContent='JavaScript・ボタン操作：正常 / localStorage：'+storage;
+});
+</script></body></html>
