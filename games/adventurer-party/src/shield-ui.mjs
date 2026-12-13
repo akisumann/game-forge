@@ -1,4 +1,4 @@
-import {W,H,DT,SKILLS,createBattle,step,finish} from './shield-engine.mjs';
+import {W,H,DT,SKILLS,createBattle,step,finish} from './shield-engine.mjs?v=2';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),S=20;
 let state=createBattle(),running=false,speed=1,last=0,acc=0;
 const cfg=()=>({tauntMin:+$('tauntMin').value,bashMin:+$('bashMin').value,priority:$('priority').value});
@@ -17,7 +17,7 @@ function draw(){
  circle(a.x,a.y,SKILLS.taunt.range,null,'#e5c85b44');
  for(const e of state.enemies.filter(e=>e.hp>0))line(e,e.tauntedUntil>state.tick?a:b,e.tauntedUntil>state.tick?'#f5ca5e99':'#e8e8e82b');
  for(const f of state.effects){
-  const alpha=Math.max(0,1-(state.tick-f.tick)*DT/.6);ctx.save();ctx.globalAlpha=alpha;
+  const alpha=Math.max(0,1-(state.tick-f.tick)*DT/1.3);ctx.save();ctx.globalAlpha=alpha;
   if(f.key==='taunt')circle(f.x,f.y,SKILLS.taunt.range,'#e6c14e33','#f5d36a');
   else if(f.key==='bash'){ctx.translate(f.x*S,f.y*S);ctx.rotate(Math.atan2(f.uy,f.ux));ctx.fillStyle='#76baff66';ctx.strokeStyle='#addefe';ctx.lineWidth=3;ctx.fillRect(0,-SKILLS.bash.width*S/2,SKILLS.bash.range*S,SKILLS.bash.width*S);ctx.strokeRect(0,-SKILLS.bash.width*S/2,SKILLS.bash.range*S,SKILLS.bash.width*S);}
   else circle(f.x,f.y,.9,null,'#fff');
@@ -26,6 +26,14 @@ function draw(){
  circle(b.x,b.y,.65,'#e6bb5d','#fff');ctx.fillStyle='#fff';ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('標的',b.x*S,b.y*S+30);
  for(const e of state.enemies.filter(e=>e.hp>0)){if(e.tauntedUntil>state.tick)circle(e.x,e.y,.85,null,'#f5d36a');actor(e,'#c95f53',String(e.id));}
  actor(a,'#4a9dde','盾');
+ const special=state.events.filter(e=>e.key!=='attack');
+ const lastSpecial=special.at(-1);
+ if(lastSpecial&&state.tick-lastSpecial.tick<=Math.round(1.5/DT)){
+  ctx.fillStyle='#14201eeb';ctx.fillRect(195,12,410,46);ctx.fillStyle=lastSpecial.key==='bash'?'#a8dbff':'#ffe08b';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(SKILLS[lastSpecial.key].name+'！ '+lastSpecial.count+'体',400,43);
+ }
+ $('bashCount').textContent=special.filter(e=>e.key==='bash').length;
+ $('tauntCount').textContent=special.filter(e=>e.key==='taunt').length;
+ $('lastSpecial').textContent=lastSpecial?(lastSpecial.tick*DT).toFixed(1)+'秒 '+SKILLS[lastSpecial.key].name+'（'+lastSpecial.count+'体）':'まだ使用していません';
  $('time').textContent=(state.tick*DT).toFixed(1)+'秒';$('hp').textContent=a.hp+'/'+a.maxHP;$('hits').textContent=b.hits;
  $('state').textContent=state.result?({victory:'勝利',defeat:'盾役戦闘不能',timeout:'30秒終了'}[state.result]):running?'戦闘中':'一時停止 / 開始待ち';
  $('play').textContent=running?'一時停止':state.result?'再戦':'開始 / 再開';
@@ -33,7 +41,7 @@ function draw(){
   const remain=Math.max(0,((key==='global'?a.ready:a.cd[key])-state.tick)*DT);
   $(id).textContent=remain?remain.toFixed(1)+'秒':'使用可能';$(pid).value=max-remain;
  }
- $('log').textContent=state.events.slice(-8).reverse().map(e=>(e.tick*DT).toFixed(1)+'秒 '+SKILLS[e.key].name+'：'+e.count+'体').join('\n')||'まだ技を使用していません';
+ $('log').textContent=state.events.slice().reverse().map(e=>(e.tick*DT).toFixed(1)+'秒 '+SKILLS[e.key].name+'：'+e.count+'体').join('\n')||'まだ技を使用していません';
 }
 $('play').onclick=()=>{if(state.result||state.tick===0){reset();}running=!running;last=0;draw();};
 $('reset').onclick=reset;
