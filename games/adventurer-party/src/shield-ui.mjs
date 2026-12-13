@@ -1,4 +1,4 @@
-import {W,H,DT,SKILLS,createBattle,step,finish} from './shield-engine.mjs?v=3';
+import {W,H,DT,SKILLS,createBattle,step,finish} from './shield-engine.mjs?v=4';
 const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d'),S=20;
 let state=createBattle(),running=false,speed=1,last=0,acc=0;
 const cfg=()=>({tauntMin:+$('tauntMin').value,bashMin:+$('bashMin').value,priority:$('priority').value});
@@ -24,7 +24,7 @@ function draw(){
   ctx.restore();
  }
  circle(b.x,b.y,.65,'#e6bb5d','#fff');ctx.fillStyle='#fff';ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('標的',b.x*S,b.y*S+30);
- for(const e of state.enemies.filter(e=>e.hp>0)){if(e.tauntedUntil>state.tick)circle(e.x,e.y,.85,null,'#f5d36a');actor(e,'#c95f53',String(e.id));}
+ for(const e of state.enemies.filter(e=>e.hp>0)){if(e.tauntedUntil>state.tick)circle(e.x,e.y,.85,null,'#f5d36a');if(e.knockback){line({x:e.x-1.6,y:e.y-.35},{x:e.x-.75,y:e.y-.35},'#a8dbff');line({x:e.x-1.4,y:e.y+.35},{x:e.x-.75,y:e.y+.35},'#a8dbff');}actor(e,'#c95f53',String(e.id));}
  actor(a,'#4a9dde','盾');
  const special=state.events.filter(e=>e.key!=='attack');
  const lastSpecial=special.at(-1);
