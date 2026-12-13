@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {buildEpisodes,newState,advance,command,back,current,validState} from "../src/story.mjs";
+import {SAVE_KEY,persist,restore} from "../src/save.mjs";
+const data=JSON.parse(readFileSync(new URL("../data/episodes.json",import.meta.url),"utf8"));
+const episodes=buildEpisodes(data);
+test("第0話から第4話まで原典順に収録",()=>{assert.deepEqual(episodes.map(e=>e.id),[0,1,2,3,4]);assert.ok(episodes.every(e=>e.pages.length>0));assert.equal(current(episodes,newState()).kind,"novel");});
+test("物語は全ページ進行可能、戦闘を飛ばせない",()=>{let s=newState(),battles=0,guard=0;while(!s.finished&&guard++<5000){let p=current(episodes,s);if(p.kind==="battle"&&s.step<p.steps.length){assert.equal(advance(episodes,s),s);assert.equal(command(episodes,s,"無効"),s);s=command(episodes,s,"10まんボルト");battles++;}else s=advance(episodes,s);assert.ok(validState(episodes,s));}assert.equal(battles,2);assert.ok(s.finished);assert.equal(back(episodes,s).finished,false);});
+test("原典戦闘の結果を保持",()=>{const p=episodes[4].pages.find(p=>p.kind==="battle");assert.equal(p.steps.length,2);assert.match(p.steps[0],/せいしんりょく/);assert.match(p.steps[1],/ルサルカは倒れた/);});
+test("セーブ復元、異常値を安全に拒否",()=>{const map=new Map();const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};let s=advance(episodes,newState());assert.ok(persist(storage,s));assert.deepEqual(restore(storage,episodes),s);map.set(SAVE_KEY,JSON.stringify({...s,page:999999}));assert.deepEqual(restore(storage,episodes),newState());assert.equal(persist(null,s),false);});
