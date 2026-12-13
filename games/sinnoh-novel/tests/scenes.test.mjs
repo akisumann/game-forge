@@ -5,9 +5,13 @@ import {buildEpisodes,advance,back,validState} from "../src/story.mjs";
 import {sceneFor} from "../data/scenes.mjs";
 const data=JSON.parse(readFileSync(new URL("../data/episodes.json",import.meta.url),"utf8"));
 const episodes=buildEpisodes(data);
-test("第0話7・8ページのみ召喚演出、原典と進行位置を維持",()=>{
+test("第0話1・5・7・8ページの演出、原典と進行位置を維持",()=>{
  const ep=episodes[0];
- assert.deepEqual(ep.pages.flatMap((p,i)=>sceneFor(ep.id,p)?[i+1]:[]),[7,8]);
+ assert.deepEqual(ep.pages.flatMap((p,i)=>sceneFor(ep.id,p)?[i+1]:[]),[1,5,7,8]);
+ assert.equal(sceneFor(0,ep.pages[0]).effect,"divine-entry");
+ assert.equal(sceneFor(0,ep.pages[0]).portrait,"arceus");
+ assert.equal(sceneFor(0,ep.pages[4]).effect,"magic-circle");
+ assert.equal(sceneFor(0,ep.pages[4]).portrait,null);
  assert.equal(sceneFor(0,ep.pages[6]).effect,"arrival");
  assert.equal(sceneFor(0,ep.pages[7]).effect,"reveal");
  assert.equal(sceneFor(0,ep.pages[8]),null);

@@ -1,7 +1,7 @@
-import {buildEpisodes,current,advance,back,newState} from "./story.mjs";
-import {restore,persist} from "./save.mjs";
-import {dialogueFor,PORTRAITS} from "../data/portraits.mjs";
-import {sceneFor} from "../data/scenes.mjs";
+import {buildEpisodes,current,advance,back,newState} from "./story.mjs?v=04-magic";
+import {restore,persist} from "./save.mjs?v=04-magic";
+import {dialogueFor,PORTRAITS} from "../data/portraits.mjs?v=04-magic";
+import {sceneFor} from "../data/scenes.mjs?v=04-magic";
 const $=id=>document.getElementById(id);
 let episodes,state,storage;
 try{storage=window.localStorage;}catch{}
@@ -16,8 +16,10 @@ function render(){
   const stage=$("summon");
   stage.hidden=!scene;
   if(scene){
-    $("summon-portrait").src=PORTRAITS[scene.portrait].file;
-    $("summon-portrait").alt=PORTRAITS[scene.portrait].name;
+    const image=$("summon-portrait"),portrait=PORTRAITS[scene.portrait];
+    image.hidden=!portrait;
+    if(portrait){image.src=portrait.file;image.alt=portrait.name;}
+    else{image.alt="";image.removeAttribute("src");}
     stage.removeAttribute("data-effect");
     // Restart animation on back/next; never delay navigation.
     void stage.offsetWidth;
@@ -35,7 +37,7 @@ function render(){
   window.scrollTo(0,0);
 }
 async function start(){
-  const response=await fetch("./data/episodes.json");
+  const response=await fetch("./data/episodes.json?v=04-magic",{cache:"no-cache"});
   if(!response.ok)throw Error("物語データを読み込めません");
   const data=await response.json();
   episodes=buildEpisodes(data);
