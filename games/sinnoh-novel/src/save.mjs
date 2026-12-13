@@ -22,8 +22,8 @@ export function migrateLegacy(s,episodes,data){
   return validState(episodes,migrated)?migrated:null;
 }
 export function restore(storage,episodes,data){
-  try {const s=JSON.parse(storage.getItem(SAVE_KEY));if(validState(episodes,s))return s;
-    return migrateLegacy(JSON.parse(storage.getItem(OLD_KEY)),episodes,data)||newState();
+  try {const s=JSON.parse(storage.getItem(SAVE_KEY) ?? 'null');if(validState(episodes,s))return s;
+    return migrateLegacy(JSON.parse(storage.getItem(OLD_KEY) ?? 'null'),episodes,data)||newState();
   }catch{return newState();}
 }
 export function persist(storage,s){try{storage.setItem(SAVE_KEY,JSON.stringify(s));return true;}catch{return false;}}
