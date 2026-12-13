@@ -22,7 +22,7 @@ test("第0話1・5・7・8ページの演出、原典と進行位置を維持",(
 });
 test("2ページ目の重複説明を前後ともスキップ、旧セーブは1へ復帰",()=>{
  const ep=episodes[0];
- assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10,12,14]);
+ assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10,12,14,16]);
  assert.equal(episodes.slice(1).some(e=>e.pages.some(p=>isSkippedPage(e.id,p))),false);
  const start=newState(),next=advance(episodes,start);
  assert.equal(next.page,2);
@@ -49,4 +49,12 @@ test("アルセウスの沈黙とコモン発言の説明を省略、原典の�
  assert.deepEqual(back(episodes,common),silence);
  assert.deepEqual(back(episodes,silence),kazuma);
  assert.deepEqual(normalizeState(episodes,{...silence,page:13}),silence);
+});
+
+test("カズマの困惑説明を省略しコモン発言から返答へ直接進む",()=>{
+ const before={v:3,chapter:0,page:14,finished:false},after=advance(episodes,before);
+ assert.equal(after.page,16);
+ assert.match(episodes[0].pages[after.page].text,/^【カズマ】\s*えっ、コモンってもしかして俺のこと？/u);
+ assert.deepEqual(back(episodes,after),before);
+ assert.deepEqual(normalizeState(episodes,{...before,page:15}),before);
 });
