@@ -69,7 +69,7 @@ try{
   // Sinnoh novel: test the actual mobile dialogue UI and continuation reported by the user.
   await page.goto(new URL('games/sinnoh-novel/',base).href);
   await page.locator('#game').waitFor({state:'visible'});
-  assert.match(await page.locator('header .eyebrow').innerText(),/09 DIALOGUE/);
+  assert.match(await page.locator('header .eyebrow').innerText(),/10 DIALOGUE/);
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
   assert.ok(await page.locator('#novel').isHidden());
   assert.match(await page.locator('#summon-portrait').getAttribute('src'),/arceus.png/);
@@ -132,6 +132,12 @@ try{
   assert.match(await page.locator('#progress').innerText(),/^17 \/ /);
   assert.equal(await page.locator('#speaker').innerText(),'カズマ');
   assert.match(await page.locator('#line').innerText(),/コモンってもしかして俺のこと/);
+  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^19 \/ /);
+  assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
+  assert.match(await page.locator('#line').innerText(),/優秀な人材かもしれません/);
+  await page.locator('#prev').tap();
+  assert.match(await page.locator('#progress').innerText(),/^17 \/ /);
   await page.locator('#prev').tap();
   assert.match(await page.locator('#progress').innerText(),/^15 \/ /);
   await page.locator('#prev').tap();

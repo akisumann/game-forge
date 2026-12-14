@@ -17,5 +17,6 @@ export function isSkippedPage(episode,page){
     (page.sourceStart===12&&text==="召喚されたカズマが、突然の状況に驚く。")||
     (page.sourceStart===15&&text==="アルセウスが無言になる。")||
     (page.sourceStart===17&&text==="アルセウスはカズマを低レア扱いして落胆する。")||
-    (page.sourceStart===20&&text==="カズマがアルセウスを見て困惑する。");
+    (page.sourceStart===20&&text==="カズマがアルセウスを見て困惑する。")||
+    (page.sourceStart===23&&text==="アルセウスは考え直し、カズマに何らかの価値がないか確かめることにする。");
 }
