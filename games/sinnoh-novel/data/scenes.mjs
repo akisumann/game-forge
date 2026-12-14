@@ -18,5 +18,7 @@ export function isSkippedPage(episode,page){
     (page.sourceStart===15&&text==="アルセウスが無言になる。")||
     (page.sourceStart===17&&text==="アルセウスはカズマを低レア扱いして落胆する。")||
     (page.sourceStart===20&&text==="カズマがアルセウスを見て困惑する。")||
-    (page.sourceStart===23&&text==="アルセウスは考え直し、カズマに何らかの価値がないか確かめることにする。");
+    (page.sourceStart===23&&text==="アルセウスは考え直し、カズマに何らかの価値がないか確かめることにする。")||
+    (page.sourceStart===31&&text==="その答えを聞いたアルセウスが激怒する。")||
+    (page.sourceStart===33&&text==="カズマが狼狽する。");
 }
