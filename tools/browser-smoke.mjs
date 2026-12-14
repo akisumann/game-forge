@@ -69,7 +69,7 @@ try{
   // Sinnoh novel: test the actual mobile dialogue UI and continuation reported by the user.
   await page.goto(new URL('games/sinnoh-novel/',base).href);
   await page.locator('#game').waitFor({state:'visible'});
-  assert.match(await page.locator('header .eyebrow').innerText(),/05 OPENING/);
+  assert.match(await page.locator('header .eyebrow').innerText(),/09 DIALOGUE/);
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
   assert.ok(await page.locator('#novel').isHidden());
   assert.match(await page.locator('#summon-portrait').getAttribute('src'),/arceus.png/);
@@ -83,6 +83,9 @@ try{
   await page.waitForFunction(()=>{const img=document.getElementById('portrait');return !img.hidden&&img.complete&&img.naturalWidth===64;});
   const firstLine=await page.locator('#line').innerText();
   assert.match(firstLine,/勇敢な少年少女/);
+  assert.equal(await page.locator('#line ruby rt').innerText(),'ガチャ');
+  assert.equal(await page.locator('#line ruby').evaluate(el=>el.firstChild.textContent),'召喚');
+  assert.ok(!firstLine.includes('ｶﾞﾁｬ'),'standalone AA ruby must be replaced');
   assert.ok(!/[　]{3,}/.test(firstLine),'AA alignment must not reach the mobile UI');
   assert.ok(await page.evaluate(()=>{const p=document.getElementById('portrait').getBoundingClientRect(),t=document.getElementById('line').getBoundingClientRect();return t.top>=p.bottom&&t.left<=p.left+1;}),'novel dialogue must use full width below portrait');
   await page.locator('#next').tap();
@@ -115,6 +118,28 @@ try{
   assert.ok(await page.locator('#summon').isHidden());
   assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
   assert.match(await page.locator('#line').innerText(),/よくきてくれました/);
+  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^11 \/ /);
+  assert.equal(await page.locator('#speaker').innerText(),'カズマ');
+  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^13 \/ /);
+  assert.equal(await page.locator('#speaker').innerText(),'アルセウス');
+  assert.equal(await page.locator('#line').innerText(),'……');
+  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^15 \/ /);
+  assert.match(await page.locator('#line').innerText(),/コモン/);
+  await page.locator('#next').tap();
+  assert.match(await page.locator('#progress').innerText(),/^17 \/ /);
+  assert.equal(await page.locator('#speaker').innerText(),'カズマ');
+  assert.match(await page.locator('#line').innerText(),/コモンってもしかして俺のこと/);
+  await page.locator('#prev').tap();
+  assert.match(await page.locator('#progress').innerText(),/^15 \/ /);
+  await page.locator('#prev').tap();
+  assert.match(await page.locator('#progress').innerText(),/^13 \/ /);
+  await page.locator('#prev').tap();
+  assert.match(await page.locator('#progress').innerText(),/^11 \/ /);
+  await page.locator('#prev').tap();
+  assert.match(await page.locator('#progress').innerText(),/^9 \/ /);
   await page.locator('#prev').tap();
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'reveal');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'summon horizontal overflow');

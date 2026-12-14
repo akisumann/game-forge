@@ -47,3 +47,6 @@ header{padding:0 0 12px}
 @keyframes magic-expand{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:.85}}
 @keyframes magic-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.summon *{animation:none!important}}
+
+/* AA ruby is displayed above its base, not as an independent line. */
+.line ruby{ruby-position:over;white-space:nowrap}.line rt{font-size:.56em;color:#b8dce8;line-height:1.05}

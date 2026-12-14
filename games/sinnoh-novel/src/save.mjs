@@ -1,4 +1,4 @@
-import {validState,newState,pagesFromText,normalizeState} from "./story.mjs?v=05-opening";
+import {validState,newState,pagesFromText,normalizeState} from "./story.mjs?v=09-dialogue";
 export const SAVE_KEY="game-forge:sinnoh-novel:v3";
 const V2_KEY="game-forge:sinnoh-novel:v2";
 const OLD_KEY="game-forge:sinnoh-novel:v1";
