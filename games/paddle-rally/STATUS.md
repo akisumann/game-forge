@@ -1,7 +1,7 @@
 # 開発状況
 
 ## 実装済み
-- PR-001〜007（ロジック src/engine.mjs、描画・入力 src/ui.mjs）。
+- PR-001〜008（ロジック src/engine.mjs、描画・入力 src/ui.mjs）。
 - 単体テストとシミュレーション（tests/engine.test.mjs）。
 
 ## 未実装
