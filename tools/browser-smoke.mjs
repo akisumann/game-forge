@@ -164,6 +164,11 @@ try{
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'reveal');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'summon horizontal overflow');
   console.log('Sinnoh UI: portrait, joined dialogue, spacing, full width and save restore verified');
+  await page.goto(new URL('games/paddle-rally/',base).href);
+  await page.locator('#court').tap();
+  await page.waitForFunction(()=>/あなた \d+ - [1-9]\d* CPU/.test(document.getElementById('score').textContent),{},{timeout:15000});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'paddle-rally horizontal overflow');
+  console.log('Paddle Rally UI: tap start, serve and scoring verified');
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('WebKit mobile smoke: PASS');
