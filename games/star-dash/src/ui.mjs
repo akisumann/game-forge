@@ -144,4 +144,5 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === 'ArrowUp' || e.key === ' ') keyUp = false; });
 
+updateButton();
 requestAnimationFrame(loop);
