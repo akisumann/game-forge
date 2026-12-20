@@ -169,6 +169,12 @@ try{
   await page.waitForFunction(()=>/あなた \d+ - [1-9]\d* CPU/.test(document.getElementById('score').textContent),{},{timeout:15000});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'paddle-rally horizontal overflow');
   console.log('Paddle Rally UI: tap start, serve and scoring verified');
+  await page.goto(new URL('games/star-dash/',base).href);
+  await page.locator('#space').tap();
+  await page.waitForFunction(()=>/あなた \d+ - [1-9]\d* CPU/.test(document.getElementById('score').textContent),{},{timeout:20000});
+  assert.match(await page.locator('#time').innerText(),/^のこり \d+秒$/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'star-dash horizontal overflow');
+  console.log('Star Dash UI: tap start, CPU scoring and timer verified');
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('WebKit mobile smoke: PASS');
