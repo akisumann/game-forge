@@ -168,7 +168,9 @@ try{
   await page.locator('#court').tap();
   await page.waitForFunction(()=>/あなた \d+ - [1-9]\d* CPU/.test(document.getElementById('score').textContent),{},{timeout:15000});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'paddle-rally horizontal overflow');
-  console.log('Paddle Rally UI: tap start, serve and scoring verified');
+  assert.match(await page.locator('#speed').innerText(),/^スピード (×\d\.\d\d|MAX)$/);
+  assert.match(await page.locator('#rally').innerText(),/^ラリー \d+回$/);
+  console.log('Paddle Rally UI: tap start, serve and scoring, speed display verified');
   await page.goto(new URL('games/star-dash/',base).href);
   assert.equal(await page.locator('#go').innerText(),'▶ スタート');
   await page.locator('#go').tap();

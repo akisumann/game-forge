@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {W, H, DT, PADDLE, BALL, PLAYER_Y, CPU_Y, WIN_SCORE, SERVE_WAIT, createGame, step} from '../src/engine.mjs';
+import {W, H, DT, PADDLE, BALL, PLAYER_Y, CPU_Y, WIN_SCORE, SERVE_WAIT, MAX_RATIO, createGame, step, speedRatio, isMaxSpeed} from '../src/engine.mjs';
 
 const half = PADDLE.w / 2;
 const steps = (g, n, tx = null) => { for (let i = 0; i < n; i++) step(g, tx); };
@@ -141,4 +141,31 @@ test('simulation: doing nothing loses to CPU', () => {
   for (let i = 0; i < 60 * 600 && !g.winner; i++) step(g, null);
   assert.equal(g.winner, 'cpu');
   assert.equal(g.score.cpu, WIN_SCORE);
+});
+
+test('PR-008: speed ratio starts at 1, rises with each hit, and reports MAX at the cap', () => {
+  const g = createGame(1);
+  assert.equal(speedRatio(g), 1);
+  assert.equal(g.rally, 0);
+  steps(g, Math.ceil(SERVE_WAIT / DT) + 1);
+  assert.ok(Math.abs(speedRatio(g) - 1) < 1e-9);
+  g.player.x = 4;
+  Object.assign(g.ball, {x: 4, y: PLAYER_Y - 1, vx: 0, vy: BALL.serveSpeed});
+  steps(g, 10, 4);
+  assert.equal(g.rally, 1);
+  assert.ok(Math.abs(speedRatio(g) - BALL.speedUp) < 1e-9);
+  assert.equal(isMaxSpeed(g), false);
+  Object.assign(g.ball, {x: 4, y: PLAYER_Y - 1, vx: 0, vy: BALL.maxSpeed});
+  steps(g, 10, 4);
+  assert.equal(isMaxSpeed(g), true);
+  assert.ok(Math.abs(speedRatio(g) - MAX_RATIO) < 1e-9);
+});
+
+test('PR-008: speed display returns to x1 after a point while waiting for the serve', () => {
+  const g = live();
+  g.cpu.x = half;
+  Object.assign(g.ball, {x: W - 0.4, y: 0.5, vx: 0, vy: -12});
+  steps(g, 10);
+  assert.equal(g.score.player, 1);
+  assert.equal(speedRatio(g), 1);
 });
