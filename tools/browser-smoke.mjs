@@ -177,6 +177,18 @@ try{
   assert.match(await page.locator('#time').innerText(),/^のこり \d+秒$/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'star-dash horizontal overflow');
   console.log('Star Dash UI: button start, CPU scoring and timer verified');
+  await page.goto(new URL('games/sword-forge/',base).href);
+  await page.evaluate(()=>localStorage.removeItem('game-forge:save:sword-forge'));
+  await page.reload();
+  assert.equal(await page.locator('#money').innerText(),'1000');
+  await page.locator('#hit').tap();
+  if(await page.locator('#sell').isEnabled())await page.locator('#sell').tap(); // 1%で破壊されて売れない
+  const swordMoney=await page.locator('#money').innerText();
+  assert.notEqual(swordMoney,'1000');
+  await page.reload();
+  assert.equal(await page.locator('#money').innerText(),swordMoney,'sword-forge save restore');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'sword-forge horizontal overflow');
+  console.log('Sword Forge UI: hit, sell and save restore verified');
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('WebKit mobile smoke: PASS');
