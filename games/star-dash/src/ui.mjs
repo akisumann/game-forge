@@ -110,23 +110,34 @@ function loop(t) {
     while (acc >= DT && !game.over) { step(game, holding()); acc -= DT; }
     if (game.over) {
       mode = 'over';
+      pressed.clear();
       const {player, cpu} = game.score;
       $('msg').textContent = game.winner === 'draw' ? `${player} 対 ${cpu} で引き分け` : `${player} 対 ${cpu} で${game.winner === 'player' ? 'あなた' : 'CPU'}の勝ち`;
     }
   }
   draw(up);
+  updateButton();
   requestAnimationFrame(loop);
 }
 
-// 画面のどこかを押している間、ロケットが上へ進む。
-canvas.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  if (mode !== 'play') { start(); return; }
-  canvas.setPointerCapture?.(e.pointerId);
-  pressed.add(e.pointerId);
-});
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-  canvas.addEventListener(type, e => pressed.delete(e.pointerId));
+// 「すすむ」ボタンか画面のどこかを押している間、ロケットが上へ進む。
+const goButton = $('go');
+function updateButton() {
+  goButton.classList.toggle('on', mode === 'play' && holding());
+  goButton.textContent = mode === 'play' ? '▲ 押している間すすむ' : '▶ スタート';
+}
+for (const el of [canvas, goButton]) {
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (mode !== 'play') { start(); updateButton(); return; }
+    el.setPointerCapture?.(e.pointerId);
+    pressed.add(e.pointerId);
+    updateButton();
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    el.addEventListener(type, e => { pressed.delete(e.pointerId); updateButton(); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
 
 addEventListener('keydown', e => {
   if (e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); if (mode !== 'play') start(); else keyUp = true; }

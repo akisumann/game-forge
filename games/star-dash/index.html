@@ -4,17 +4,18 @@
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0d0b22;color:#ece9f6}
 *{box-sizing:border-box}body{margin:0;padding:12px;overscroll-behavior:none}
-main{max-width:min(420px,calc((100dvh - 220px) * 9 / 16));min-width:280px;margin:auto}a{color:#9fe3d2}h1{font-size:1.4rem;margin:8px 0}
+main{max-width:420px;margin:auto}a{color:#9fe3d2}h1{font-size:1.2rem;margin:0;white-space:nowrap}header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .top{display:flex;justify-content:space-between;font-weight:bold;margin:6px 0}
 .track{height:6px;background:#2d2850;border-radius:3px;margin-bottom:8px;overflow:hidden}#bar{height:100%;width:100%;background:#7ef0c6}
-canvas{display:block;width:100%;height:auto;border-radius:16px;border:2px solid #3e3770;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:min(100%,max(190px,calc((100dvh - 200px) * 9 / 16)));margin:auto;height:auto;border-radius:16px;border:2px solid #3e3770;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#go{display:block;width:100%;min-height:88px;margin-top:10px;border:0;border-radius:18px;background:#5ee2c4;color:#08261f;font:bold 1.5rem system-ui;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 0 #2f9c84}#go.on{transform:translateY(4px);box-shadow:0 2px 0 #2f9c84;background:#8ff0da}
 #msg{min-height:1.6em;font-weight:bold;text-align:center}p{line-height:1.6}small{color:#b3adc9}
 </style></head><body><main>
-<a href="../../">← Game Forge</a>
-<h1>スターダッシュ</h1>
+<header><h1>スターダッシュ</h1><a href="../../" style="white-space:nowrap">← Game Forge</a></header>
 <div class="top"><span id="score" role="status">あなた 0 - 0 CPU</span><span id="time">のこり 60秒</span></div>
 <div class="track"><div id="bar"></div></div>
 <canvas id="space" width="360" height="640" aria-label="宇宙"></canvas>
+<button id="go" type="button">▲ 押している間すすむ</button>
 <p id="msg"></p>
-<p><small>画面を押している間、左の緑のロケットが上へ進みます。離すとその場で止まります。横切る隕石に当たるとスタート地点へ戻されます。一番上の線まで行けば1点。60秒でCPUより多く点を取れば勝ち。PCは ↑ キーかスペース。</small></p>
-</main><script type="module" src="./src/ui.mjs?v=1"></script></body></html>
+<p><small>下のボタン（または画面）を押している間、左の緑のロケットが上へ進みます。離すとその場で止まります。横切る隕石に当たるとスタート地点へ戻されます。一番上の線まで行けば1点。60秒でCPUより多く点を取れば勝ち。PCは ↑ キーかスペース。</small></p>
+</main><script type="module" src="./src/ui.mjs?v=2"></script></body></html>
