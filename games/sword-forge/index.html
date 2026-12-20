@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剣の鍛造</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2a1a12,#140c08);--panel:light-dark(#3a2418,#20140d);--ink:#f3e6d6;--dim:#b89c86;--ember:#ff7a1a;--gold:#ffd23f;--red:#e8251a;--blue:#6fc3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DotGothic16",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px}
+.back{color:var(--dim);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../../">← Game Forge</a>
+<style>
+h1{font-size:32px;line-height:1.05;margin:4px 0 12px;color:var(--gold)}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--dim)}
+.top b{color:var(--ink);font-size:20px}
+</style>
+<h1>剣の鍛造</h1>
+<div class="top"><span><b id="gen">1</b> 周目</span><span>所持金 <b id="money">1000</b> G</span><span>最高 <b id="best">+0</b></span><span>最高売値 <b id="bestSale">0</b> G</span></div>
+
+<style>
+.anvil{margin:14px 0;background:radial-gradient(ellipse at 50% 85%,#5a2a10 0,var(--panel) 65%);border:3px solid #000;border-radius:6px;padding:12px;position:relative;min-height:300px;display:grid;place-items:center}
+#sword{width:100%;max-width:300px;height:auto;image-rendering:pixelated}
+.lv{position:absolute;top:10px;left:12px;font-size:44px;line-height:1;color:var(--gold);text-shadow:3px 3px 0 #000}
+.dmg{position:absolute;top:14px;right:12px;font-size:15px;color:var(--dim);text-align:right}
+.nm{position:absolute;top:58px;left:12px;display:flex;flex-direction:column;font-size:13px;color:var(--dim)}
+.nm b{font-size:22px;color:var(--ink);text-shadow:2px 2px 0 #000}
+.val{position:absolute;bottom:10px;left:12px;font-size:16px}
+.val b{color:var(--gold);font-size:22px}
+#flash{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;text-shadow:4px 4px 0 #000;pointer-events:none;opacity:0}
+#flash.on{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+</style>
+<div class="anvil" id="anvil">
+  <div class="lv" id="lv">+0</div>
+  <div class="nm"><b id="name">鉄の剣</b><span id="next">+5で派生進化</span></div>
+  <div class="dmg" id="dmg">破損 0回</div>
+  <svg id="sword" viewBox="0 0 32 32"></svg>
+  <div class="val">売値 <b id="value">100</b> G</div>
+  <div id="flash"></div>
+</div>
+
+<style>
+.odds{display:flex;height:26px;border:2px solid #000;border-radius:4px;overflow:hidden;font-size:12px}
+.odds div{display:grid;place-items:center;color:#000;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--dim);margin:6px 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #000}
+</style>
+<div class="odds" id="odds"></div>
+<div class="legend" id="legend"></div>
+
+<style>
+.btns{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+button{font:inherit;font-size:20px;min-height:56px;border:3px solid #000;border-radius:6px;cursor:pointer;color:#000;box-shadow:0 4px 0 #000;transition:transform .05s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+#hit{background:var(--ember)}
+#sell{background:var(--gold)}
+#buy{background:#c9c9c9;grid-column:1/-1;display:none}
+.cost{display:block;font-size:13px}
+#reset{background:none;color:var(--dim);border:0;box-shadow:none;font-size:14px;min-height:44px;margin-top:6px}
+</style>
+<div class="btns">
+  <button id="hit">叩く<span class="cost" id="cost">10 G</span></button>
+  <button id="sell">売る</button>
+  <button id="buy">新しい剣を買う（100 G）</button>
+</div>
+<div class="inv" id="inv"></div>
+<p id="guardOn" class="gon">守りの札を貼っている：次の一叩きは破壊されない</p>
+
+<style>
+h2{font-size:18px;margin:18px 0 6px;color:var(--dim)}
+#log{list-style:none;margin:0;padding:0;font-size:15px;max-height:260px;overflow-y:auto}
+#log li{padding:4px 0;border-bottom:1px dashed #5a3a28}
+</style>
+<style>
+.fr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #5a3a28}
+.fn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.fn b{font-size:18px}
+.fn small{flex-basis:100%;font-size:13px;color:var(--dim)}
+.pips i{display:inline-block;width:12px;height:12px;margin-right:3px;border:2px solid #000;background:#4a3020}
+.pips i.on{background:var(--ember)}
+.up{flex:none;font-size:15px;min-height:44px;min-width:96px;padding:0 10px;background:#7ddc6a}
+</style>
+<style>
+.gon{display:none;margin:8px 0 0;padding:6px 10px;border:2px solid #000;border-radius:4px;background:#1d3a52;color:#cfe9ff;font-size:14px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #5a3a28}
+.it b{font-size:17px}.it small{display:block;font-size:13px;color:var(--dim)}
+.bb{flex:none;font-size:15px;min-height:44px;min-width:96px;padding:0 10px;background:var(--gold)}
+.inv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ub{font-size:19px;min-height:60px;background:#b6c8ff}
+</style>
+<h2>商人</h2>
+<div id="shop"></div>
+<h2>工房</h2>
+<div id="fac"></div>
+<div id="artWrap"><h2>アーティファクト</h2><div id="arts"></div></div>
+<style>
+.zs{margin:0 0 6px;font-size:14px;color:var(--gold)}
+.zr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px;font-size:14px;text-align:center}
+.zr>*{background:var(--panel);border:2px solid #000;border-radius:4px;padding:6px 2px}
+.zr b{color:var(--gold)}
+.zr .un{color:#6a5040}
+</style>
+<h2>図鑑</h2>
+<div id="zk"></div>
+<h2>記録</h2>
+<ul id="log"></ul>
+<style>
+.rbt{margin:0 0 6px;font-size:15px;color:#cfc0ff}
+.rbs{display:block;font-size:13px;color:var(--dim);margin-bottom:8px}
+.rbb{width:100%;background:#9a7dff}
+</style>
+<div id="rbWrap"><h2>転生</h2><div id="rb"></div></div>
+<button id="reset">最初からやり直す</button>
+<button id="admin" style="background:none;color:var(--dim);border:1px dashed var(--dim);box-shadow:none;font-size:14px;min-height:44px;margin:6px 0 0 8px;padding:0 10px">管理者：＋1,000,000 G</button>
+<button id="adminZk" style="background:none;color:var(--dim);border:1px dashed var(--dim);box-shadow:none;font-size:14px;min-height:44px;margin:6px 0 0 8px;padding:0 10px">管理者：図鑑を全部埋める</button>
+</main>
+
+<script>
+{
+const R=[
+ {k:'gs',n:'大成功',c:'#ffd23f'},
+ {k:'s',n:'成功',c:'#7ddc6a'},
+ {k:'m',n:'維持',c:'#c9c9c9'},
+ {k:'d',n:'破損',c:'#ff9a3c'},
+ {k:'b',n:'破壊',c:'#e8251a'}
+];
+const $=i=>document.getElementById(i);
+let S;
+const fresh=()=>({money:1000,lv:0,dmg:0,alive:true,best:0,bestSale:0,log:[],path:[],seen:[],inv:{clock:0,charm:0},guard:false,prev:null,offer:null,fac:{ro:0,an:0,to:0,sh:0,fu:0},arts:[],gen:1,glove:0,reborn:false});
+// Game Forge 用のセーブ（端末のブラウザに保存）。形式は shared/runtime.mjs の createSaveStore と同じ {version, data}。
+const SAVE_KEY='game-forge:save:sword-forge',SAVE_VERSION=1;
+let saveReady=false;
+function loadSave(){
+  let raw=null;
+  try{raw=localStorage.getItem(SAVE_KEY)}catch(e){return null}
+  if(raw===null)return null;
+  try{const v=JSON.parse(raw);if(v&&v.version===SAVE_VERSION&&v.data&&typeof v.data.money==='number')return v.data}catch(e){}
+  // 読めないセーブは消さずに退避してから新しく始める
+  try{localStorage.setItem(SAVE_KEY+':broken:'+Date.now(),raw)}catch(e){}
+  return null;
+}
+function save(){
+  if(!saveReady)return;
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:SAVE_VERSION,data:S}))}catch(e){}
+}
+// 工房の施設：最大5レベル、上がり幅は小さく、費用は急に増える
+const FMAX=5;
+const FAC=[
+ {k:'ro',n:'炉',d:l=>`破壊率 −${l*8}%（割合）`,c:[1000,4000,15000,50000,150000]},
+ {k:'an',n:'金床',d:l=>`成功率 ＋${l*2}`,c:[1000,4000,15000,50000,150000]},
+ {k:'to',n:'砥石台',d:l=>`破損の値下がり ×${(.85+l*.02).toFixed(2)}`,c:[800,3000,12000,40000,120000]},
+ {k:'sh',n:'商談机',d:l=>`売値 ＋${l*4}%`,c:[900,3500,13000,45000,135000]},
+ {k:'fu',n:'ふいご',d:l=>`叩く費用 −${l*8}%`,c:[600,2500,9000,30000,90000]}
+];
+const F=k=>S.fac[k]||0;
+// 初めて作った派生の数に比例して大成功率が伸びる
+const SEEN_BONUS=0.3;
+// 転生で会得するアーティファクト（転生しても残る）
+const ARTS=[
+ {k:'tsuchi',n:'鍛冶神の槌',d:'大成功で+3上がる'},
+ {k:'kanatoko',n:'燃える金床片',d:'破損が3割の確率で維持になる'},
+ {k:'tebukuro',n:'職人の手袋',d:'維持のたびに次の成功率＋3（上限＋15、成功で解除）'},
+ {k:'mizuoke',n:'焼き入れの水桶',d:'大成功したとき、5割で破損を1回直す'},
+ {k:'rutsubo',n:'鋳潰しの坩堝',d:'破壊されたとき、売値の1割が戻る'}
+];
+const art=k=>S.arts.includes(k);
+function checkReborn(){
+  if(!S.reborn&&S.seen.length>=TOTAL){S.reborn=true;add('黒ずくめの誰かが現れた。「全部見たね。いつでも転生できるよ」');return true}
+  return false;
+}
+// 派生ツリー：+5で3系統、+10でそれぞれさらに3つ
+const TREE=[
+ {n:'大剣',m:1.15,blade:'#c8ced3',edge:'#ffffff',w:2,sub:[
+   {n:'斬馬刀',m:1.1,aura:'#ff7a1a'},{n:'城砕き',m:1.25,aura:'#b0b0b0'},{n:'巨人殺し',m:1.4,aura:'#7ddc6a'}]},
+ {n:'細剣',m:1.0,blade:'#e6f4ff',edge:'#6fc3ff',w:1,sub:[
+   {n:'刺突剣',m:1.15,aura:'#6fc3ff'},{n:'風切り',m:1.3,aura:'#b6ffe8'},{n:'影縫い',m:1.5,aura:'#9a7dff'}]},
+ {n:'魔剣',m:1.05,blade:'#4a2a5e',edge:'#ff3b5c',w:1,sub:[
+   {n:'血吸い',m:1.2,aura:'#e8251a'},{n:'黒炎剣',m:1.3,aura:'#ff4fd8'},{n:'魂喰らい',m:1.6,aura:'#ffd23f'}]},
+ {n:'刀',m:1.1,blade:'#dfe3e6',edge:'#ffffff',w:1,sub:[
+   {n:'鬼斬り',m:1.15,aura:'#ff9a3c'},{n:'月下',m:1.3,aura:'#b6c8ff'},{n:'妖刀',m:1.55,aura:'#c04fff'}]},
+ {n:'聖剣',m:1.1,blade:'#fff6c8',edge:'#ffd23f',w:2,sub:[
+   {n:'守護剣',m:1.2,aura:'#7ddc6a'},{n:'光輝剣',m:1.35,aura:'#ffffff'},{n:'天剣',m:1.5,aura:'#6fc3ff'}]}
+];
+const TOTAL=TREE.reduce((n,t)=>n+1+t.sub.length,0);
+const kind=(p=S.path)=>{const a=p[0]!=null?TREE[p[0]]:null,b=a&&p[1]!=null?a.sub[p[1]]:null;return{a,b}};
+const swordName=(p=S.path)=>{const{a,b}=kind(p);return b?b.n:a?a.n:'鉄の剣'};
+const mult=(p=S.path)=>{const{a,b}=kind(p);return(a?a.m:1)*(b?b.m:1)};
+// 商人の品
+const CLOCK_PRICE=30000,CHARM_PRICE=1500;
+function genOffer(){
+  const lv=2+Math.floor(Math.random()*8),path=[];
+  if(lv>=5)path.push(Math.floor(Math.random()*TREE.length));
+  const dmg=Math.floor(Math.random()*3);
+  const v=100*1.6**lv*.85**dmg*mult(path);
+  return{lv,dmg,path,price:Math.round(v*1.5/10)*10};
+}
+function evolve(L){
+  let t=null;
+  if(L<5&&S.lv>=5&&S.path.length===0){S.path.push(Math.floor(Math.random()*TREE.length));t=TREE[S.path[0]].n}
+  else if(L<10&&S.lv>=10&&S.path.length===1){S.path.push(Math.floor(Math.random()*3));t=TREE[S.path[0]].sub[S.path[1]].n}
+  if(t){
+    add(`派生進化！ 剣は「${t}」になった`);
+    const key=S.path.join('-');
+    if(!S.seen.includes(key)){S.seen.push(key);add(`初めての派生！ 大成功率 ＋${SEEN_BONUS}（図鑑 ${S.seen.length}/${TOTAL}）`);checkReborn()}
+    return t;
+  }
+  return null;
+}
+
+function odds(L){
+  let w={gs:Math.max(1,8-.5*L)+SEEN_BONUS*S.seen.length,s:Math.max(12,55-3.5*L)+2*F('an')+(S.glove||0),b:Math.min(45,1+2.2*L)*(1-.08*F('ro')),d:Math.min(22,8+L)};
+  w.m=Math.max(5,100-w.gs-w.s-w.b-w.d);
+  const t=w.gs+w.s+w.b+w.d+w.m;
+  for(const k in w)w[k]=w[k]*100/t;
+  return w;
+}
+const value=()=>Math.round(100*1.6**S.lv*(.85+F('to')*.02)**S.dmg*mult()*(1+.04*F('sh')));
+const cost=()=>Math.round((10+S.lv*10)*(1-.08*F('fu')));
+function renderFac(){
+  $('fac').innerHTML=FAC.map(f=>{
+    const l=F(f.k),max=l>=FMAX,price=max?0:f.c[l];
+    const pips=Array.from({length:FMAX},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('');
+    return `<div class="fr"><div class="fn"><b>${f.n}</b> <span class="pips">${pips}</span><small>${l?f.d(l):'未強化'}${max?'':`　→ ${f.d(l+1)}`}</small></div>
+      <button class="up" data-k="${f.k}" ${max||S.money<price?'disabled':''}>${max?'最大':price.toLocaleString()+' G'}</button></div>`;
+  }).join('');
+}
+
+function sword(){
+  const {a,b}=kind();
+  const g=b?b.aura:a?a.edge:'#e0e6ea';
+  const blade=a?a.blade:'#9aa3aa',edge=a?a.edge:'#ffffff',wide=a?a.w:1;
+  const r=[];
+  const px=(x,y,c)=>r.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`);
+  if(!S.alive){
+    for(let i=0;i<7;i++){px(8+i*2,14+(i%3),'#8a8f94');px(9+i*2,16-(i%2),'#5d6166')}
+    for(let y=22;y<26;y++)for(let x=14;x<18;x++)px(x,y,'#6b3b1f');
+    $('sword').innerHTML=r.join('');return;
+  }
+  for(let i=0;i<18;i++){const x=6+i,y=24-i;px(x,y-1,blade);px(x+1,y-1,blade);px(x,y-2,edge);if(wide>1){px(x+1,y,blade);px(x+2,y,edge)}}
+  for(let i=0;i<7;i++)px(3+i,21+ (i<3?0:0)+(i-3),'#b8862e');
+  px(4,24,'#6b3b1f');px(3,25,'#6b3b1f');px(4,25,'#6b3b1f');px(2,26,'#6b3b1f');px(1,27,'#ffd23f');
+  for(let k=0;k<S.dmg&&k<8;k++){const x=9+k*2,y=20-k*2;px(x,y,'#2a1a12')}
+  if(a)for(let k=0;k<(b?16:8);k++){const a=k*1.7;px(Math.round(15+Math.cos(a)*11),Math.round(15+Math.sin(a)*11),g)}
+  $('sword').innerHTML=r.join('');
+}
+
+function render(){
+  $('money').textContent=S.money;
+  $('best').textContent='+'+S.best;
+  $('bestSale').textContent=S.bestSale;
+  $('lv').textContent=S.alive?'+'+S.lv:'×';
+  $('name').textContent=S.alive?swordName():'—';
+  $('next').textContent=!S.alive?'':S.path.length===0?'+5で派生進化':S.path.length===1?'+10で派生進化':'';
+  $('dmg').innerHTML=S.alive?`破損 ${S.dmg}回${S.glove?`<br>手袋 成功＋${S.glove}`:''}`:'破壊された';
+  $('gen').textContent=S.gen;
+  $('value').textContent=S.alive?value():0;
+  $('cost').textContent=cost()+' G';
+  const o=odds(S.lv);
+  $('odds').innerHTML=R.map(x=>`<div style="width:${o[x.k]}%;background:${x.c}">${o[x.k]>=9?Math.round(o[x.k])+'%':''}</div>`).join('');
+  $('legend').innerHTML=R.map(x=>`<span><i style="background:${x.c}"></i>${x.n} ${o[x.k].toFixed(1)}%</span>`).join('');
+  $('hit').disabled=!S.alive||S.money<cost();
+  $('sell').disabled=!S.alive;
+  $('buy').style.display=S.alive?'none':'block';
+  $('buy').disabled=S.money<100;
+  $('log').innerHTML=S.log.map(t=>`<li>${t}</li>`).join('');
+  renderFac();
+  renderShop();
+  $('artWrap').style.display=S.arts.length?'block':'none';
+  $('arts').innerHTML=S.arts.map(k=>{const a=ARTS.find(x=>x.k===k);return `<div class="it"><div><b>${a.n}</b><small>${a.d}</small></div></div>`}).join('');
+  $('rbWrap').style.display=S.reborn?'block':'none';
+  const left=ARTS.filter(a=>!S.arts.includes(a.k)).length;
+  $('rb').innerHTML=`<p class="rbt">黒ずくめの誰か「いつでも転生できるよ。持っていけるのはアーティファクトだけだけどね」</p><span class="rbs">アーティファクト以外はすべて最初に戻り、まだ持っていないアーティファクトから1つをランダムに会得する（残り${left}種）</span><button id="rbBtn" class="rbb">${rbArmed?'もう一度押すと転生する':`転生する（${S.gen+1}周目へ）`}</button>`;
+  const has=k=>S.seen.includes(k);
+  $('zk').innerHTML=`<p class="zs">発見 ${S.seen.length}/${TOTAL}　大成功率 ＋${(SEEN_BONUS*S.seen.length).toFixed(1)}</p>`+TREE.map((t,i)=>
+    `<div class="zr"><b class="${has(''+i)?'':'un'}">${has(''+i)?t.n:'？？？'}</b>${t.sub.map((s,j)=>`<span class="${has(i+'-'+j)?'':'un'}">${has(i+'-'+j)?s.n:'？？？'}</span>`).join('')}</div>`).join('');
+  sword();
+  save();
+}
+
+function flash(t,c){
+  const f=$('flash');f.textContent=t;f.style.color=c;
+  f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+}
+const add=t=>{S.log.unshift(t);S.log=S.log.slice(0,60)};
+
+$('hit').addEventListener('click',()=>{
+  if(!S.alive||S.money<cost())return;
+  S.prev={lv:S.lv,dmg:S.dmg,path:[...S.path],glove:S.glove};
+  const L=S.lv;S.money-=cost();
+  const o=odds(L);let p=Math.random()*100,res='m';
+  for(const x of R){if((p-=o[x.k])<0){res=x.k;break}}
+  const usedGuard=S.guard;S.guard=false;
+  const saved=res==='b'&&usedGuard;
+  if(saved){res='m';add(`+${L} → 破壊……のはずが、守りの札が身代わりに砕けた`)}
+  else if(usedGuard)add('守りの札は使われずに燃え尽きた');
+  let burned=false;
+  if(res==='d'&&art('kanatoko')&&Math.random()<.3){res='m';burned=true;add(`+${L} → 破損……のはずが、金床片が燃えて傷を焼き消した`)}
+  const info=R.find(x=>x.k===res);
+  if(res==='gs'){S.lv+=art('tsuchi')?3:2;add(`+${L} → 大成功！ +${S.lv}`);
+    if(art('mizuoke')&&S.dmg>0&&Math.random()<.5){S.dmg--;add(`焼き入れの水桶で破損が1回分直った（破損${S.dmg}回）`)}}
+  else if(res==='s'){S.lv+=1;add(`+${L} → 成功 +${S.lv}`)}
+  else if(res==='m'){if(!saved&&!burned)add(`+${L} → 維持`)}
+  else if(res==='d'){S.dmg++;add(`+${L} → 破損（${S.dmg}回目）`)}
+  else{const back=art('rutsubo')?Math.round(value()*.1):0;S.alive=false;S.offer=genOffer();add(`+${L} → 破壊。剣は砕けた`);if(back){S.money+=back;add(`鋳潰しの坩堝で残骸から ${back} G を回収した`)}}
+  if(art('tebukuro')&&res==='m')S.glove=Math.min(15,(S.glove||0)+3);
+  else if(res==='gs'||res==='s'||res==='b')S.glove=0;
+  S.best=Math.max(S.best,S.lv);
+  const ev=(res==='gs'||res==='s')?evolve(L):null;
+  if(ev)flash(ev,'#ff4fd8');else if(saved)flash('身代わり','#6fc3ff');else if(burned)flash('燃焼','#ff5a1a');else flash(info.n,info.c);
+  if(res==='d'||res==='b'){$('anvil').classList.remove('shake');void $('anvil').offsetWidth;$('anvil').classList.add('shake')}
+  render();
+});
+$('sell').addEventListener('click',()=>{
+  if(!S.alive)return;
+  const v=value();S.money+=v;S.bestSale=Math.max(S.bestSale,v);
+  add(`${swordName()} +${S.lv}（破損${S.dmg}）を ${v} G で売った`);
+  S.lv=0;S.dmg=0;S.alive=false;S.path=[];S.prev=null;S.glove=0;S.offer=genOffer();
+  flash('売却','#ffd23f');render();
+});
+$('buy').addEventListener('click',()=>{
+  if(S.money<100)return;
+  S.money-=100;S.lv=0;S.dmg=0;S.alive=true;S.path=[];S.prev=null;S.glove=0;
+  add('新しい剣を買った');render();
+});
+const onShop=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='clock'&&!S.inv.clock&&S.money>=CLOCK_PRICE){S.money-=CLOCK_PRICE;S.inv.clock=1;add(`やり直し時計を買った（${CLOCK_PRICE.toLocaleString()} G）`)}
+  else if(a==='charm'&&S.money>=CHARM_PRICE){S.money-=CHARM_PRICE;S.inv.charm++;add(`守りの札を買った（${CHARM_PRICE.toLocaleString()} G）`)}
+  else if(a==='sword'&&!S.alive&&S.offer&&S.money>=S.offer.price){
+    const o=S.offer;S.money-=o.price;S.lv=o.lv;S.dmg=o.dmg;S.path=[...o.path];S.alive=true;S.prev=null;S.glove=0;
+    S.best=Math.max(S.best,S.lv);
+    add(`商人から ${swordName()} +${o.lv}（破損${o.dmg}）を ${o.price.toLocaleString()} G で買った`);
+    S.offer=genOffer();
+  }
+  else if(a==='undo'&&S.inv.clock&&S.prev){
+    Object.assign(S,{lv:S.prev.lv,dmg:S.prev.dmg,path:[...S.prev.path],glove:S.prev.glove||0,alive:true});S.prev=null;S.inv.clock=0;
+    add('やり直し時計が回り、最後の一叩きがなかったことになった');flash('巻き戻し','#b6c8ff');
+  }
+  else if(a==='guard'&&S.inv.charm&&!S.guard&&S.alive){S.inv.charm--;S.guard=true;add('守りの札を剣に貼った（次の一叩きのみ）')}
+  else return;
+  render();
+};
+$('shop').addEventListener('click',onShop);
+$('inv').addEventListener('click',onShop);
+function renderShop(){
+  const o=S.offer,canUndo=S.inv.clock&&S.prev;
+  $('shop').innerHTML=`
+  <div class="it"><div><b>やり直し時計</b><small>最後の一叩きをなかったことにする。在庫1個</small></div>
+    <button class="bb" data-a="clock" ${S.inv.clock||S.money<CLOCK_PRICE?'disabled':''}>${S.inv.clock?'所持中':CLOCK_PRICE.toLocaleString()+' G'}</button></div>
+  <div class="it"><div><b>守りの札</b><small>貼った次の一叩きだけ、破壊を防ぐ</small></div>
+    <button class="bb" data-a="charm" ${S.money<CHARM_PRICE?'disabled':''}>${CHARM_PRICE.toLocaleString()} G</button></div>
+  <div class="it"><div><b>${o?swordName(o.path)+' +'+o.lv:'—'}</b><small>${o?`破損${o.dmg}回。この強化値から叩き始められる`:'今は品切れ'}${S.alive?'（今の剣を手放すと買える）':''}</small></div>
+    <button class="bb" data-a="sword" ${!o||S.alive||S.money<o.price?'disabled':''}>${o?o.price.toLocaleString()+' G':'—'}</button></div>`;
+  $('inv').innerHTML=`
+    <button class="ub" data-a="undo" ${canUndo?'':'disabled'}>時計を使う ${S.inv.clock?'(1)':'(0)'}</button>
+    <button class="ub" data-a="guard" ${S.inv.charm&&!S.guard&&S.alive?'':'disabled'}>札を貼る (${S.inv.charm})</button>`;
+  $('guardOn').style.display=S.guard?'block':'none';
+}
+$('fac').addEventListener('click',e=>{
+  const b=e.target.closest('.up');if(!b)return;
+  const f=FAC.find(x=>x.k===b.dataset.k),l=F(f.k);
+  if(l>=FMAX||S.money<f.c[l])return;
+  S.money-=f.c[l];S.fac[f.k]=l+1;
+  add(`工房：${f.n}をLv${l+1}に強化（${f.c[l].toLocaleString()} G）`);
+  render();
+});
+let rbArmed=false;
+$('rb').addEventListener('click',e=>{
+  if(!e.target.closest('#rbBtn'))return;
+  if(!rbArmed){rbArmed=true;render();setTimeout(()=>{rbArmed=false;render()},3000);return}
+  rbArmed=false;
+  const pool=ARTS.filter(a=>!S.arts.includes(a.k));
+  const got=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+  const arts=[...S.arts,...(got?[got.k]:[])],gen=S.gen+1;
+  S=fresh();S.arts=arts;S.gen=gen;S.offer=genOffer();
+  add(`${gen}周目が始まった。+0 の剣を手に入れた`);
+  add(got?`転生した。アーティファクト「${got.n}」を会得した`:'転生した。もう会得できるアーティファクトは残っていなかった');
+  flash('転生','#b6c8ff');render();
+});
+$('admin').addEventListener('click',()=>{S.money+=1000000;add('管理者権限で 1,000,000 G を得た');render()});
+$('adminZk').addEventListener('click',()=>{
+  TREE.forEach((t,i)=>{[''+i,...t.sub.map((s,j)=>i+'-'+j)].forEach(k=>{if(!S.seen.includes(k))S.seen.push(k)})});
+  add('管理者権限で図鑑を全部埋めた');checkReborn();render();
+});
+let armed=false;
+$('reset').addEventListener('click',()=>{
+  if(!armed){armed=true;$('reset').textContent='もう一度押すとやり直します';setTimeout(()=>{armed=false;$('reset').textContent='最初からやり直す'},3000);return}
+  armed=false;S=fresh();S.offer=genOffer();$('reset').textContent='最初からやり直す';render();
+});
+
+function start(d){
+  S=Object.assign(fresh(),d&&d.money!==undefined?d:{});
+  S.fac=Object.assign(fresh().fac,S.fac||{});
+  if(!Array.isArray(S.seen))S.seen=[];
+  S.inv=Object.assign(fresh().inv,S.inv||{});
+  if(!Array.isArray(S.arts))S.arts=[];
+  if(!S.gen)S.gen=1;
+  if(!S.glove)S.glove=0;
+  if(!S.offer)S.offer=genOffer();
+  if(!S.log.length)add('+0 の剣を手に入れた');
+  checkReborn();
+  saveReady=true;
+  render();
+}
+start(loadSave()??{});
+}
+</script>
+</body>
+</html>
