@@ -20,5 +20,13 @@ export function isSkippedPage(episode,page){
     (page.sourceStart===20&&text==="カズマがアルセウスを見て困惑する。")||
     (page.sourceStart===23&&text==="アルセウスは考え直し、カズマに何らかの価値がないか確かめることにする。")||
     (page.sourceStart===31&&text==="その答えを聞いたアルセウスが激怒する。")||
-    (page.sourceStart===33&&text==="カズマが狼狽する。");
+    (page.sourceStart===33&&text==="カズマが狼狽する。")||
+    (page.sourceStart===35&&text==="アルセウスはカズマを元の世界へ帰そうとするが、途中で彼がすでに死亡していることに気づく。")||
+    (page.sourceStart===38&&text==="カズマが絶句する。")||
+    (page.sourceStart===40&&text==="アルセウスは少し考え、カズマを転生させることにする。")||
+    (page.sourceStart===43&&text==="カズマの表情が明るくなり、転生特典に期待する。")||
+    (page.sourceStart===47&&text==="カズマが激しく突っ込む。")||
+    (page.sourceStart===49&&text==="カズマは、アルセウスが先ほどからポケモンの話ばかりしていることに気づく。")||
+    (page.sourceStart===52&&text==="アルセウスが当然のように行き先を告げる。")||
+    (page.sourceStart===58&&text==="カズマがポケモン世界の危険性を思い出し、不安そうにする。");
 }

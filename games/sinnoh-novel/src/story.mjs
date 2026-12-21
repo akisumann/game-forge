@@ -1,4 +1,4 @@
-import {isSkippedPage} from "../data/scenes.mjs?v=11-dialogue";
+import {isSkippedPage} from "../data/scenes.mjs?v=12-dialogue";
 export function pagesFromText(text) {
   return text.replace(/\r\n/g,"\n").trim().split(/\n[ \t　]*\n/).map(x=>x.trim()).filter(Boolean).map(text=>({kind:"novel",text}));
 }
