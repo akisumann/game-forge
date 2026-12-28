@@ -192,6 +192,8 @@ try{
   await page.goto(base);
   await page.getByRole('link',{name:/灰燼の魔導書/}).tap();
   await page.getByRole('link',{name:/1周目から/}).tap();
+  await page.waitForURL('**/ash-grimoire/first.html');
+  await page.locator('#hand .card').first().waitFor();
   assert.equal(await page.locator('#hand .card').count(),4);
   await page.goto(new URL('games/ash-grimoire/',base).href);
   await page.getByRole('link',{name:/2周目から/}).tap();
