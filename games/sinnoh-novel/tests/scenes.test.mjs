@@ -22,7 +22,7 @@ test("第0話1・5・7・8ページの演出、原典と進行位置を維持",(
 });
 test("2ページ目の重複説明を前後ともスキップ、旧セーブは1へ復帰",()=>{
  const ep=episodes[0];
- assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10,12,14,16,18,26,28]);
+ assert.deepEqual(ep.pages.flatMap((p,i)=>isSkippedPage(ep.id,p)?[i+1]:[]),[2,10,12,14,16,18,26,28,30,32,34,36,39,41,43,48]);
  assert.equal(episodes.slice(1).some(e=>e.pages.some(p=>isSkippedPage(e.id,p))),false);
  const start=newState(),next=advance(episodes,start);
  assert.equal(next.page,2);
@@ -77,4 +77,17 @@ test("激怒と狼狽の説明を省略し台詞を直接つなぐ",()=>{
  assert.deepEqual(back(episodes,angry),before);
  assert.deepEqual(normalizeState(episodes,{...before,page:25}),before);
  assert.deepEqual(normalizeState(episodes,{...angry,page:27}),angry);
+});
+
+test("アルセウスとの会話の重複説明8箇所を省略し、保留箇所と場面転換以降を保持",()=>{
+ const ep=episodes[0],expected=[29,31,33,35,37,38,40,42,44,45,46,47,49,50,51,52,53,54,55,56,57,58,59,60];
+ let s={v:3,chapter:0,page:28,finished:false};
+ for(const n of expected.slice(1)){
+  const prev=s;s=advance(episodes,s);assert.equal(s.page+1,n);assert.deepEqual(back(episodes,s),prev);
+ }
+ for(const n of [30,32,34,36,39,41,43,48]){
+  const restored=normalizeState(episodes,{v:3,chapter:0,page:n-1,finished:false});
+  assert.equal(restored.page+1,n-1);
+ }
+ assert.ok(ep.pages.slice(56).every(p=>!isSkippedPage(ep.id,p)));
 });

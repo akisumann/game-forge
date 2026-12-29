@@ -69,7 +69,7 @@ try{
   // Sinnoh novel: test the actual mobile dialogue UI and continuation reported by the user.
   await page.goto(new URL('games/sinnoh-novel/',base).href);
   await page.locator('#game').waitFor({state:'visible'});
-  assert.match(await page.locator('header .eyebrow').innerText(),/11 DIALOGUE/);
+  assert.match(await page.locator('header .eyebrow').innerText(),/12 DIALOGUE/);
   assert.equal(await page.locator('#summon').getAttribute('data-effect'),'divine-entry');
   assert.ok(await page.locator('#novel').isHidden());
   assert.match(await page.locator('#summon-portrait').getAttribute('src'),/arceus.png/);
@@ -146,6 +146,15 @@ try{
   await page.locator('#next').tap();
   assert.match(await page.locator('#progress').innerText(),/^29 \/ /);
   assert.match(await page.locator('#line').innerText(),/俺なんかやっちゃいました/);
+  const arceusTail=[29,31,33,35,37,38,40,42,44,45,46,47,49,50,51,52,53,54,55,56,57,58,59,60];
+  for(const n of arceusTail.slice(1)){
+    await page.locator('#next').tap();
+    assert.match(await page.locator('#progress').innerText(),new RegExp('^'+n+' / '));
+  }
+  for(const n of arceusTail.slice(0,-1).reverse()){
+    await page.locator('#prev').tap();
+    assert.match(await page.locator('#progress').innerText(),new RegExp('^'+n+' / '));
+  }
   for(const n of [27,25,24,23,22,21,20,19]){
     await page.locator('#prev').tap();
     assert.match(await page.locator('#progress').innerText(),new RegExp('^'+n+' / '));
