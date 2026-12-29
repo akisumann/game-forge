@@ -108,3 +108,13 @@ export function step(g, targetX = null) {
   else if (b.y < -BALL.r) point(g, 'player');
   return g;
 }
+
+// 今の球速がサーブ時の何倍か。サーブ待ちの間は 1。
+export const MAX_RATIO = BALL.maxSpeed / BALL.serveSpeed;
+export function speedRatio(g) {
+  const s = Math.hypot(g.ball.vx, g.ball.vy);
+  return s > 0 ? s / BALL.serveSpeed : 1;
+}
+export function isMaxSpeed(g) {
+  return Math.hypot(g.ball.vx, g.ball.vy) >= BALL.maxSpeed - 1e-9;
+}

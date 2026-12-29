@@ -1,4 +1,4 @@
-import {W, H, DT, PADDLE, BALL, PLAYER_Y, CPU_Y, WIN_SCORE, createGame, step} from './engine.mjs';
+import {W, H, DT, PADDLE, BALL, PLAYER_Y, CPU_Y, WIN_SCORE, MAX_RATIO, createGame, step, speedRatio, isMaxSpeed} from './engine.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const canvas = $('court'), ctx = canvas.getContext('2d');
@@ -70,6 +70,14 @@ function draw() {
     ctx.fillText(mode === 'ready' ? 'タップでスタート' : 'タップでもう一回', canvas.width / 2, H / 2 * S + 22);
   }
   $('score').textContent = `あなた ${game.score.player} - ${game.score.cpu} CPU`;
+  // スピード表示：ラリー回数・倍率・メーター（黄色→赤）
+  const ratio = speedRatio(game), max = isMaxSpeed(game);
+  const frac = Math.min(1, (ratio - 1) / (MAX_RATIO - 1));
+  $('rally').textContent = `ラリー ${game.rally}回`;
+  $('speed').textContent = max ? 'スピード MAX' : `スピード ×${ratio.toFixed(2)}`;
+  $('meterFill').style.width = (frac * 100) + '%';
+  $('meterFill').style.background = `hsl(${50 - 50 * frac}, 95%, 55%)`;
+  $('speed').classList.toggle('max', max);
 }
 
 function loop(t) {
